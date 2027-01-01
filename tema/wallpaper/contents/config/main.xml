@@ -18,6 +18,10 @@
       <label>Mostra um versículo do evangelho do dia no canto da área de trabalho</label>
       <default>true</default>
     </entry>
+    <entry name="LinguaDoEvangelho" type="String">
+      <label>Língua do evangelho: pt, en, es, fr, de ou la; vazio segue o sistema</label>
+      <default></default>
+    </entry>
     <entry name="DiaFixo" type="String">
       <label>Dia do evangelho, como 2027-12-25; vazio segue o calendário. Só para testes e prévias</label>
       <default></default>

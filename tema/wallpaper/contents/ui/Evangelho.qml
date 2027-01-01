@@ -12,13 +12,15 @@ Item {
 
     // "2027-12-25" holds the day still. Only for tests and previews.
     property string diaFixo: ""
+    // "pt", "en"... for a verse in another language than the system's. Empty follows the system.
+    property string linguaEscolhida: ""
     property real escala: 1
     property string dia: ""
     property string versiculo: ""
     property string referencia: ""
 
     readonly property string lingua: {
-        const l = Qt.locale().name.slice(0, 2);
+        const l = linguaEscolhida || Qt.locale().name.slice(0, 2);
         return l in Versiculos.TEXTOS ? l : "la"; // the Church's own, for everyone else
     }
 
@@ -47,6 +49,10 @@ Item {
 
     Component.onCompleted: conferir()
     onDiaFixoChanged: conferir()
+    onLinguaChanged: {
+        dia = ""; // same day, but it has to be read again
+        conferir();
+    }
 
     Timer {
         interval: 30000

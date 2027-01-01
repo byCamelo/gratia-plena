@@ -104,6 +104,7 @@ Item {
         anchors.margins: 62 * quadro.escala
         Binding { target: evangelho.item; property: "escala"; value: quadro.escala }
         Binding { target: evangelho.item; property: "diaFixo"; value: root.configuration.DiaFixo ?? "" }
+        Binding { target: evangelho.item; property: "linguaEscolhida"; value: root.configuration.LinguaDoEvangelho ?? "" }
     }
 
     // Everything moves so slowly that 12 frames per second is plenty, and the GPU barely works.

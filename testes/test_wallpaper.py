@@ -67,12 +67,14 @@ class TestePacote(unittest.TestCase):
         self.assertEqual({e.get("name"): (e.get("type"), e.findtext(f"{KCFG}default"))
                           for e in grupos[0]},
                          {"Relogio": ("Bool", "false"), "HoraFixa": ("Int", "-1"),
-                          "Evangelho": ("Bool", "true"), "DiaFixo": ("String", "")})
+                          "Evangelho": ("Bool", "true"), "DiaFixo": ("String", ""),
+                          "LinguaDoEvangelho": ("String", "")})
 
     def test_so_usa_chaves_que_existem(self):
         usadas = {chave for texto in self.codigo().values()
                   for chave in re.findall(r"\bconfiguration\??\.(\w+)", texto)}
-        self.assertEqual(usadas, {"Relogio", "HoraFixa", "Evangelho", "DiaFixo"})
+        self.assertEqual(usadas, {"Relogio", "HoraFixa", "Evangelho", "DiaFixo",
+                                  "LinguaDoEvangelho"})
 
     def test_imagens(self):
         imagens = self.pacote / "contents/images"

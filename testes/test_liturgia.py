@@ -100,6 +100,13 @@ class TesteVersiculos(unittest.TestCase):
                     self.assertRegex(verso, r"[.!?…]$")
                     self.assertNotRegex(verso, r"[\[\]()<>«»\"]|  ")
 
+    def test_opcoes_de_lingua(self):
+        """The settings page offers every language that has verses, and no other."""
+        texto = (FONTE / "versiculos.js").read_text(encoding="utf-8")
+        pagina = (FONTE.parent / "wallpaper/contents/ui/config.qml").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r'lingua: "(\w*)"', pagina)),
+                         {""} | set(re.findall(r'^"?(\w\w)"?: \{', texto, re.M)))
+
     def test_versiculo_de_fora_da_leitura_e_recusado(self):
         with self.assertRaises(ValueError):
             liturgia._capitulo("5:1-12", 13)

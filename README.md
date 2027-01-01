@@ -27,8 +27,8 @@ wallpaper and a lock screen.
   follows the time of day. Her face never moves, on purpose.
 - **Gospel of the day**: a verse of it in the corner of the desktop, in your system's language
   (English, Portuguese, Spanish, French, German, or Latin for everyone else). The liturgical
-  calendar is worked out on your machine, so it never goes online. Don't want it? There's a checkbox
-  for it in the wallpaper's settings.
+  calendar is worked out on your machine, so it never goes online. The wallpaper's settings let you
+  pick another language just for the verse, or turn it off.
 - **Lock screen**: a baroque church, with the clock sitting inside the altar's arch.
 - **Login screen** (optional): the same church. Start typing and a rosary lights up around your
   photo, one bead per letter.

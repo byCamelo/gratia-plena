@@ -32,7 +32,8 @@ class TesteWidgets(unittest.TestCase):
         fim = subprocess.run(
             [sys.executable, "-B", str(AQUI / nome), *map(str, argumentos)],
             capture_output=True, text=True, timeout=30,
-            env={**os.environ, "QT_QPA_PLATFORM": "offscreen", "HOME": str(self.pasta),
+            env={**os.environ, "QT_QPA_PLATFORM": "offscreen", "LANGUAGE": "en",
+                 "HOME": str(self.pasta),
                  "XDG_CONFIG_HOME": str(self.pasta), "XDG_CACHE_HOME": str(self.pasta),
                  "DBUS_SESSION_BUS_ADDRESS": "unix:path=/nao-existe"})
         self.assertEqual(fim.returncode, 0, fim.stderr)
