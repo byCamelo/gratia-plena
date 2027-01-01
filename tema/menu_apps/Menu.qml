@@ -64,7 +64,7 @@ FocusScope {
     Image {
         anchors.fill: parent
         anchors.margins: -8
-        source: Qt.resolvedUrl("../images/oracoes.png")
+        source: Qt.resolvedUrl("../images/oracoes.webp")
         fillMode: Image.Pad
         horizontalAlignment: Image.AlignRight
         verticalAlignment: Image.AlignBottom

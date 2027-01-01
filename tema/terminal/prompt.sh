@@ -107,5 +107,35 @@ alias ls='ls --color=auto --group-directories-first'
 alias ll='ls -lh'
 alias la='ls -lhA'
 alias grep='grep --color=auto'
+# "ave" is how the angel greeted her. The answer is a verse of the Bible, a different one each time,
+# in the language picked for the Gospel on the wallpaper, or else in the system's. "ave la" picks
+# one on the spot: pt, en, es, fr, de or la.
+if ! type -P ave >/dev/null; then
+    ave() {
+        local pasta=~/.local/share/gratiaplena-terminal/biblia lingua=${1-} verso linha='' palavra
+        local largura=$((${COLUMNS:-80} - 8))
+        ((largura > 72)) && largura=72
+        [[ -n $lingua ]] || lingua=$(sed -n '/^LinguaDoEvangelho=/{s///p;q}' \
+            "${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null)
+        [[ -n $lingua ]] || lingua=${LC_ALL:-${LC_MESSAGES:-${LANG-}}} lingua=${lingua:0:2}
+        [[ $lingua == [a-z][a-z] && -r $pasta/$lingua.xz ]] || lingua=la
+        verso=$(xzcat "$pasta/$lingua.xz" 2>/dev/null | shuf -n 1)
+        printf '\n    \e[0;33m✦ Ave, gratia plena, Dominus tecum.\e[0m\n'
+        [[ -n $verso ]] || { echo; return 0; }
+        echo
+        # Wrapped by hand, because a word can't be cut in half and accents take two bytes.
+        set -f
+        for palavra in ${verso#*$'\t'}; do
+            if ((${#linha} + ${#palavra} + 1 > largura)) && [[ -n $linha ]]; then
+                printf '    %s\n' "$linha"
+                linha=''
+            fi
+            linha+=${linha:+ }$palavra
+        done
+        set +f
+        printf '    %s\n    \e[0;90m%s\e[0m\n\n' "$linha" "${verso%%$'\t'*}"
+    }
+fi
+
 # No X: the alternate screen is what makes the mouse wheel scroll inside man and git.
 export LESS="${LESS:--FR}"

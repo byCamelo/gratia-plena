@@ -13,7 +13,7 @@ gcc -O2 -Wall -Wextra "$AQUI/tratar_foto.c" -o "$T/tratar_foto" -lm
 magick "$AQUI/ampliada.webp" -depth 8 "$T/foto.ppm"
 magick "$T/foto.ppm" -blur 0x18 -depth 8 "$T/borrada.ppm"
 magick "$AQUI/contorno_da_figura.png" -resize '3840x2160!' -depth 8 "$T/figura.pgm"
-magick "$AQUI/marca_fedora.png" -resize '3840x2160!' -depth 8 "$T/fedora.pgm"
+magick "$AQUI/marca_fedora.svg" -colorspace gray -depth 8 "$T/fedora.pgm"
 "$T/tratar_foto" "$T"/{foto,borrada}.ppm "$T"/{figura,fedora}.pgm "$T/tratada.ppm"
 magick "$T/tratada.ppm" -quality 95 -define webp:method=6 "$DESTINO/dolorosa.webp"
 

@@ -206,24 +206,35 @@ class TesteEstilo(unittest.TestCase):
             for proibida in ("filter", "mask", "image"):
                 self.assertNotIn(f"{SVG}{proibida}", tags, arquivo.name)
 
-    def test_gradiente_do_app_ativo(self):
-        raiz = self.svg("widgets/tasks.svg")
-        ids = self.ids("widgets/tasks.svg")
-        royal = f"#{self.tons['royal']}"
+    def test_luz_atras_dos_icones(self):
+        """On the panel there's no box behind an icon, only a light that dies before the edge."""
         # under the mouse, Plasma looks for focus-hover before hover
-        for estado, topo, base in (("focus", "0.08", "0.36"),
-                                   ("focus-hover", "0.16", "0.46")):
-            with self.subTest(estado=estado):
-                fundo = ids[f"{estado}-center"]
-                nome = re.fullmatch(r"url\(#(.+)\)", fundo.get("fill")).group(1)
-                gradiente, = (g for g in raiz.iter(f"{SVG}linearGradient")
-                              if g.get("id") == nome)
-                paradas = [(s.get("offset"), s.get("stop-color"), s.get("stop-opacity"))
-                           for s in gradiente]
-                self.assertEqual(paradas, [("0", royal, topo), ("1", royal, base)])
-                # covers the whole 40 px button, not just the center piece (4 to 36)
-                self.assertEqual(float(gradiente.get("y1")), float(fundo.get("y")) - 4)
-                self.assertEqual(float(gradiente.get("y2")), float(fundo.get("y")) + 36)
+        casos = [("widgets/tasks.svg", e) for e in ("hover", "focus", "focus-hover")]
+        casos += [("widgets/tabbar.svg", f"{lado}-active-tab") for lado in ("south", "east", "west")]
+        for arquivo, estado in casos:
+            with self.subTest(arquivo=arquivo, estado=estado):
+                ids = self.ids(arquivo)
+                centro = ids[f"{estado}-center"]
+                nome = re.fullmatch(r"url\(#(.+)\)", centro.get("fill")).group(1)
+                luz, = (g for g in self.svg(arquivo).iter(f"{SVG}radialGradient")
+                        if g.get("id") == nome)
+                x, y, w, h = (float(centro.get(a)) for a in ("x", "y", "width", "height"))
+                self.assertEqual((float(luz.get("cx")), float(luz.get("cy"))),
+                                 (x + w / 2, y + h / 2))
+                self.assertLessEqual(float(luz.get("r")), 20)
+                forcas = [float(s.get("stop-opacity")) for s in luz]
+                self.assertEqual(forcas, sorted(forcas, reverse=True))
+                self.assertEqual(forcas[-1], 0)
+
+    def test_tarefas_sem_luz(self):
+        """Same pieces and margins, or the icons would jump. Only the light and the line are gone."""
+        com, sem = self.ids("widgets/tasks.svg"), self.ids("widgets/gratiaplena-tarefas.svg")
+        self.assertEqual({i for i in com if not i.startswith("luz-")}, set(sem))
+        for estado in ("normal", "hover", "focus", "focus-hover", "minimized"):
+            for pos in POS:
+                for forma in [e for e in sem[f"{estado}-{pos}"].iter() if e.get("fill")]:
+                    self.assertEqual(float(forma.get("opacity", forma.get("fill-opacity", 1))), 0)
+        self.assertIsNotNone(sem["attention-bottom"].find(f"{SVG}circle"))
 
     def test_tarefas_cabem_no_documento(self):
         raiz = self.svg("widgets/tasks.svg")
@@ -281,7 +292,7 @@ class TesteEstilo(unittest.TestCase):
 
     def test_versao_unica(self):
         """The version is how Plasma knows its cached SVGs are stale."""
-        self.assertEqual(estilo_do_plasma.VERSAO, "2.6")
+        self.assertEqual(estilo_do_plasma.VERSAO, "2.9")
         with tempfile.TemporaryDirectory() as pasta:
             for pacote in (self.tema, tema_global.gerar(self.tons, Path(pasta))):
                 dados = json.loads((pacote / "metadata.json").read_text(encoding="utf-8"))

@@ -1,7 +1,7 @@
 // What the mini player looks like. It knows nothing about Plasma: it gets the player object
 // ready to use, and that's how the tests can open it and click on it.
-// The cover sits inside a rosary that lights up, bead by bead, as the song goes on. That's the
-// one special thing here. Everything around it stays quiet on purpose.
+// There's no frame and no little cover in a corner: the cover is the player. It's a painting in
+// a dark room, and a light crosses it slowly, as the song goes on. Paused, the light goes out.
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
@@ -15,15 +15,12 @@ Item {
     // The player, just as Plasma's Mpris2Model delivers it.
     property var tocador
     property bool tocando: false
-    // How far the cover's glow spreads sideways and up, to the edge of the panel.
     // 0 no repeat, 1 repeats the list, 2 repeats the track.
     property int repeticao: 0
     // How many apps have music.
     property int fontes: 1
     signal repetir
     signal trocarFonte
-    property real folgaX: 0
-    property real folgaY: 0
     readonly property bool temMusica: (tocador?.track ?? "") !== ""
     // In microseconds. 0 means no length, like a live stream: some apps then send the biggest
     // number there is. Over a hundred hours is silly for a song, so I ignore it.
@@ -33,8 +30,21 @@ Item {
     }
     readonly property string capa: tocador?.artUrl ?? ""
 
-    implicitWidth: 460
-    implicitHeight: 92
+    // Every measure here is for a height of 84, and follows the height of the panel.
+    readonly property real u: (height > 0 ? height : implicitHeight) / 84
+    implicitWidth: Math.round(450 * u)
+    implicitHeight: 84
+    clip: true
+
+    readonly property real fracao: duracao > 0
+        ? Math.min(1, Math.max(0, (tocador?.position ?? 0) / duracao)) : 0
+    readonly property real curva: 10 * u
+    // the color of the light, a little warm
+    readonly property color lume: Qt.lighter(Qt.tint(Cores.silver, Qt.alpha(Cores.ouro, 0.25)), 1.2)
+    readonly property color treva: Qt.darker(Cores.void_, 1.7)
+    // The buttons come up when the mouse is here, or when you get to them with Tab.
+    property int focados: 0
+    readonly property bool perto: mouse.hovered || focados > 0 || andamento.levando
 
     function mudarVolume(quanto) {
         if (tocador?.canControl) {
@@ -55,185 +65,313 @@ Item {
         onTriggered: root.tocador?.updatePosition()
     }
 
-    // The cover, very blurred and dark, gives the panel the light of the music.
-    Item {
-        id: ambiente
+    Rectangle {
+        id: cantos
         anchors.fill: parent
-        anchors.leftMargin: -root.folgaX
-        anchors.rightMargin: -root.folgaX - (root.folgaX > 0 ? 3 : 0)
-        anchors.topMargin: -root.folgaY
-        anchors.bottomMargin: -root.folgaY
-        visible: root.temMusica
-        opacity: luz.status === Image.Ready ? 0.35 : 0
-        Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutQuint } }
+        radius: root.curva
+        visible: false
+        layer.enabled: true
+        layer.smooth: true
+    }
 
-        Image {
-            id: luz
+    // ---------------------------------------------------------------- the painting
+    Item {
+        id: quadro
+        anchors.fill: parent
+        visible: root.temMusica
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: cantos
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
+            autoPaddingEnabled: false
+        }
+
+        Rectangle {
             anchors.fill: parent
-            source: root.capa
-            sourceSize: Qt.size(64, 64)
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            visible: false
+            color: root.treva
+        }
+        Item {
+            id: tela
+            // Without a cover, or if it doesn't open: the angels from the dome of the church.
+            readonly property Image imagem: capa.status === Image.Ready ? capa : semCapa
+            readonly property real alto: Math.max(root.height, width * imagem.implicitHeight
+                                                  / Math.max(1, imagem.implicitWidth))
+            // The view comes down the painting during the song, from the top third on.
+            readonly property real descida: root.duracao > 0 ? 0.38 + 0.2 * luz.onde : 0.45
+            x: root.width * 0.3
+            width: root.width - x
+            height: alto
+            y: -(alto - root.height) * descida
+
+            component Pintura: Image {
+                anchors.fill: parent
+                asynchronous: true
+                sourceSize.width: 1024 // twice the space, and the GPU scales it down
+                mipmap: true
+                fillMode: Image.PreserveAspectCrop
+                visible: false
+            }
+            Pintura { id: capa; source: root.capa }
+            Pintura { id: semCapa; source: "sem_capa.webp" }
+
+            MultiEffect {
+                anchors.fill: parent
+                source: tela.imagem
+                autoPaddingEnabled: false
+                saturation: -0.3
+                contrast: 0.12
+                brightness: 0.02
+                opacity: tela.imagem.status === Image.Ready ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutSine } }
+            }
+        }
+
+        // The dark, with a hole where the light is.
+        Shape {
+            id: luz
+            property real onde: root.fracao
+            Behavior on onde { NumberAnimation { duration: 1400; easing.type: Easing.InOutSine } }
+            readonly property real raio: 104
+            x: root.width * (0.5 + 0.4 * onde) - width / 2
+            y: root.height * 0.46 - height / 2
+            width: 3000
+            height: 1200
+            opacity: root.tocando ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 900; easing.type: Easing.InOutSine } }
+            transform: Scale {
+                origin.x: 1500
+                origin.y: 600
+                xScale: 1.5 * root.u
+                yScale: root.u
+            }
+            ShapePath {
+                strokeWidth: -1
+                fillGradient: RadialGradient {
+                    centerX: 1500
+                    centerY: 600
+                    focalX: 1500
+                    focalY: 600
+                    centerRadius: luz.raio
+                    GradientStop { position: 0; color: Qt.alpha(root.treva, 0) }
+                    GradientStop { position: 0.22; color: Qt.alpha(root.treva, 0.1) }
+                    GradientStop { position: 0.48; color: Qt.alpha(root.treva, 0.48) }
+                    GradientStop { position: 0.75; color: Qt.alpha(root.treva, 0.82) }
+                    GradientStop { position: 1; color: Qt.alpha(root.treva, 0.92) }
+                }
+                PathSvg { path: "M0 0H3000V1200H0Z" }
+            }
         }
         Rectangle {
-            id: molde
             anchors.fill: parent
-            radius: 14
-            visible: false
-            layer.enabled: true
+            color: root.treva
+            opacity: 0.86 * (1 - luz.opacity)
         }
-        MultiEffect {
+        // A bit of cold blue, so every cover lives in the same night.
+        Rectangle {
             anchors.fill: parent
-            source: luz
-            autoPaddingEnabled: false
-            blurEnabled: true
-            blur: 1
-            blurMax: 64
-            blurMultiplier: 1.6
-            brightness: -0.3
-            colorization: 0.6
-            colorizationColor: Cores.royal
-            maskEnabled: true
-            maskSource: molde
+            color: Cores.imperial
+            opacity: 0.1
+        }
+        // The side with the words is always dark, whatever the cover is.
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.3; color: root.treva }
+                GradientStop { position: 0.42; color: Qt.alpha(root.treva, 0.78) }
+                GradientStop { position: 0.66; color: Qt.alpha(root.treva, 0) }
+            }
+        }
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0.55; color: Qt.alpha(root.treva, 0) }
+                GradientStop { position: 1; color: Qt.alpha(root.treva, 0.7) }
+            }
+        }
+        Image {
+            anchors.fill: parent
+            source: "grao.webp"
+            fillMode: Image.Tile
+            opacity: 0.045
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: root.curva
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.alpha(Cores.silver, 0.13)
+        }
+
+        MouseArea {
+            objectName: "pintura"
+            x: root.width * 0.55
+            width: root.width - x
+            height: 46 * root.u // not down by the progress, where a miss would open the app
+            cursorShape: Qt.PointingHandCursor
+            Accessible.role: Accessible.Button
+            Accessible.name: "Abrir o programa de música"
+            onClicked: root.tocador?.Raise()
         }
     }
 
-    RowLayout {
+    // ---------------------------------------------------------------- the words
+    // In the middle while nobody is here. They move up to make room for the buttons.
+    Item {
         visible: root.temMusica
-        anchors.fill: parent
-        anchors.rightMargin: 8
-        spacing: 16
+        x: 20 * root.u
+        y: (root.perto ? 7 : 20) * root.u
+        Behavior on y { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
+        width: 212 * root.u
+        opacity: root.tocando ? 1 : 0.6
+        Behavior on opacity { NumberAnimation { duration: 900; easing.type: Easing.InOutSine } }
 
-        Disco {
-            Layout.preferredWidth: root.height
-            Layout.preferredHeight: root.height
-            endereco: root.capa
-            fracao: andamento.fracao
-            onClicado: root.tocador?.Raise()
+        Letreiro {
+            id: titulo
+            width: parent.width
+            texto: root.tocador?.track ?? ""
+            tamanho: 23 * root.u
+            peso: Font.Medium
+            andando: mouse.hovered
         }
+        Letreiro {
+            anchors.top: titulo.bottom
+            anchors.topMargin: -1 * root.u
+            width: parent.width
+            texto: [root.tocador?.artist, root.tocador?.album].filter(t => t).join(", ")
+            tamanho: 14 * root.u
+            peso: Font.Medium
+            opacity: 0.6
+            andando: mouse.hovered
+        }
+    }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 0
+    // ---------------------------------------------------------------- the buttons
+    component Surge: Item {
+        visible: root.temMusica
+        opacity: root.perto ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 320; easing.type: Easing.InOutSine } }
+    }
+    Surge {
+        x: 13 * root.u
+        y: 50 * root.u
+        height: 26 * root.u
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
+        Row {
+            id: botoes
+            height: parent.height
+            spacing: 1 * root.u
 
-                Letreiro {
-                    Layout.fillWidth: true
-                    texto: root.tocador?.track ?? ""
-                    tamanho: 21
-                    peso: Font.DemiBold
-                    familia: "Cormorant Garamond"
-                    andando: mouse.hovered
-                }
-                // Where the sound comes from. With more than one app playing, a click goes to the
-                // next.
-                MouseArea {
-                    implicitWidth: 18
-                    implicitHeight: 18
-                    enabled: root.fontes > 1
-                    hoverEnabled: true
-                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    opacity: enabled && containsMouse ? 1 : 0.45
-                    Behavior on opacity { NumberAnimation { duration: 160 } }
-                    Accessible.role: Accessible.Button
-                    Accessible.name: "Trocar de programa: " + (root.tocador?.identity ?? "")
-                    onClicked: root.trocarFonte()
-
-                    Kirigami.Icon {
-                        roundToIconSize: false
-                        anchors.fill: parent
-                        source: root.tocador?.iconName ?? ""
-                    }
-                }
+            Botao {
+                icone: "media-skip-backward-symbolic"
+                Accessible.name: "Faixa anterior"
+                enabled: root.tocador?.canGoPrevious ?? false
+                onClicked: root.tocador.Previous()
             }
-            Letreiro {
-                Layout.fillWidth: true
-                texto: [root.tocador?.artist, root.tocador?.album].filter(t => t).join(" · ")
-                tamanho: 12
-                opacity: 0.6
-                andando: mouse.hovered
+            Botao {
+                icone: root.tocando ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"
+                Accessible.name: root.tocando ? "Pausar" : "Tocar"
+                principal: true
+                enabled: (root.tocador?.canPlay || root.tocador?.canPause) ?? false
+                onClicked: root.tocador.PlayPause()
             }
-
-            Item {
-                Layout.fillWidth: true
-                Layout.topMargin: 3
-                implicitHeight: 34
-
-                Row {
-                    anchors.centerIn: parent
-                    spacing: 7
-
-                    Botao {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icone: "media-playlist-shuffle-symbolic"
-                        aceso: root.tocador?.shuffle ?? false
-                        discreto: true
-                        Accessible.name: "Ordem aleatória"
-                        enabled: root.tocador?.canControl ?? false
-                        onClicked: root.tocador.shuffle = !root.tocador.shuffle
-                    }
-                    Botao {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icone: "media-skip-backward-symbolic"
-                        Accessible.name: "Faixa anterior"
-                        enabled: root.tocador?.canGoPrevious ?? false
-                        onClicked: root.tocador.Previous()
-                    }
-                    Botao {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icone: root.tocando ? "media-playback-pause-symbolic"
-                                            : "media-playback-start-symbolic"
-                        Accessible.name: root.tocando ? "Pausar" : "Tocar"
-                        principal: true
-                        enabled: (root.tocador?.canPlay || root.tocador?.canPause) ?? false
-                        onClicked: root.tocador.PlayPause()
-                    }
-                    Botao {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icone: "media-skip-forward-symbolic"
-                        Accessible.name: "Próxima faixa"
-                        enabled: root.tocador?.canGoNext ?? false
-                        onClicked: root.tocador.Next()
-                    }
-                    Botao {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icone: root.repeticao === 2 ? "media-playlist-repeat-song-symbolic"
-                                                    : "media-playlist-repeat-symbolic"
-                        aceso: root.repeticao > 0
-                        discreto: true
-                        Accessible.name: "Repetir"
-                        enabled: root.tocador?.canControl ?? false
-                        onClicked: root.repetir()
-                    }
-                }
-
-                Volume {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                }
+            Botao {
+                icone: "media-skip-forward-symbolic"
+                Accessible.name: "Próxima faixa"
+                enabled: root.tocador?.canGoNext ?? false
+                onClicked: root.tocador.Next()
             }
-
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 1
-                spacing: 9
-
-                Tempo { micros: root.tocador?.position ?? 0 }
-                Andamento {
-                    id: andamento
-                    Layout.fillWidth: true
-                    tocador: root.tocador
-                }
-                Tempo {
-                    visible: root.duracao > 0
-                    micros: root.duracao
-                    horizontalAlignment: Text.AlignRight
-                }
+            Item { width: 5 * root.u; height: 1 }
+            Botao {
+                icone: "media-playlist-shuffle-symbolic"
+                aceso: root.tocador?.shuffle ?? false
+                discreto: true
+                Accessible.name: "Ordem aleatória"
+                enabled: root.tocador?.canControl ?? false
+                onClicked: root.tocador.shuffle = !root.tocador.shuffle
             }
+            Botao {
+                icone: root.repeticao === 2 ? "media-playlist-repeat-song-symbolic"
+                                            : "media-playlist-repeat-symbolic"
+                aceso: root.repeticao > 0
+                discreto: true
+                Accessible.name: "Repetir"
+                enabled: root.tocador?.canControl ?? false
+                onClicked: root.repetir()
+            }
+        }
+        Volume {
+            anchors.left: botoes.right
+            anchors.leftMargin: 8 * root.u
+            height: parent.height
+        }
+    }
+    // With more than one app playing: where the sound comes from. A click goes to the next.
+    Surge {
+        anchors.right: parent.right
+        anchors.rightMargin: 10 * root.u
+        y: 9 * root.u
+        width: 16 * root.u
+        height: width
+
+        MouseArea {
+            objectName: "fonte"
+            anchors.fill: parent
+            visible: root.fontes > 1
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            opacity: containsMouse ? 1 : 0.6
+            Accessible.role: Accessible.Button
+            Accessible.name: "Trocar de programa: " + (root.tocador?.identity ?? "")
+            onClicked: root.trocarFonte()
+
+            Kirigami.Icon {
+                roundToIconSize: false
+                anchors.fill: parent
+                source: root.tocador?.iconName ?? ""
+            }
+        }
+    }
+    // The progress, well inside the player: on the edge, the mouse slipped out and the panel
+    // closed before the click.
+    Surge {
+        x: 252 * root.u
+        y: 50 * root.u
+        width: root.width - x - 15 * root.u
+        height: 26 * root.u
+
+        RowLayout {
+            anchors.fill: parent
+            spacing: 8 * root.u
+
+            Tempo { micros: andamento.levando ? andamento.destino * root.duracao : root.tocador?.position ?? 0 }
+            Andamento {
+                id: andamento
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                tocador: root.tocador
+            }
+            Tempo {
+                visible: root.duracao > 0
+                micros: root.duracao
+            }
+        }
+    }
+    // With nobody here, only a thread of light on the floor says how far the song is.
+    Rectangle {
+        visible: root.temMusica && root.duracao > 0
+        x: root.curva
+        anchors.bottom: parent.bottom
+        width: (root.width - 2 * root.curva) * root.fracao
+        height: 1
+        opacity: root.perto ? 0 : root.tocando ? 1 : 0.45
+        Behavior on opacity { NumberAnimation { duration: 320; easing.type: Easing.InOutSine } }
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: Qt.alpha(Cores.silver, 0.12) }
+            GradientStop { position: 1; color: root.lume }
         }
     }
 
@@ -245,7 +383,7 @@ Item {
 
     component Linha: Text {
         color: Cores.silver
-        font.family: "Inter Display"
+        font.family: "Cormorant Garamond"
         elide: Text.ElideRight
         textFormat: Text.PlainText
         maximumLineCount: 1
@@ -258,7 +396,6 @@ Item {
         property string texto
         property int tamanho
         property int peso: Font.Normal
-        property string familia: "Inter Display"
         property bool andando: false
         readonly property bool sobra: escrito.implicitWidth > width + 0.5
         readonly property real volta: escrito.implicitWidth + 44
@@ -292,7 +429,6 @@ Item {
                     elide: Text.ElideNone
                     font.pixelSize: letreiro.tamanho
                     font.weight: letreiro.peso
-                    font.family: letreiro.familia
                 }
                 Linha {
                     text: letreiro.texto
@@ -348,175 +484,24 @@ Item {
         readonly property real minutos: Math.floor(segundos / 60) % 60
         text: (horas ? horas + ":" + String(minutos).padStart(2, "0") : minutos)
             + ":" + String(segundos % 60).padStart(2, "0")
-        font.pixelSize: 11
-        font.features: { "tnum": 1 }
+        font.pixelSize: 12.5 * root.u
+        font.weight: Font.Medium
+        // numbers that are all the same height and width, so the text doesn't wobble
+        font.features: { "tnum": 1, "lnum": 1 }
         opacity: 0.6
-        Layout.minimumWidth: 26
     }
 
-    // The cover on a disc, inside a rosary: five decades, with a golden bead before each one and
-    // the cross where the two ends meet. The beads light up as the song goes on.
-    component Disco: Item {
-        id: disco
-        property string endereco
-        property real fracao: 0
-        signal clicado
-
-        readonly property int contas: 55
-        readonly property int acesas: Math.ceil(fracao * contas)
-        readonly property real miolo: width - 24
-        readonly property real raio: width / 2 - 4.5
-
-        Repeater {
-            model: disco.contas
-            Rectangle {
-                required property int index
-                readonly property bool grande: index % 11 === 0
-                readonly property bool acesa: index < disco.acesas
-                readonly property real angulo: Math.PI * (0.5 + 0.085 + 1.83 * index / (disco.contas - 1))
-                width: grande ? 4.6 : 2.9
-                height: width
-                radius: width / 2
-                x: disco.width / 2 + disco.raio * Math.cos(angulo) - width / 2
-                y: disco.height / 2 + disco.raio * Math.sin(angulo) - height / 2
-                antialiasing: true
-                color: grande ? Cores.ouro : acesa ? Cores.celeste : Cores.silver
-                opacity: acesa ? 1 : grande ? 0.4 : 0.22
-                Behavior on opacity { NumberAnimation { duration: 400 } }
-            }
-        }
-        Item {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: disco.height - 11
-            Rectangle { x: -0.75; width: 1.5; height: 11; radius: 0.75; color: Cores.ouro; antialiasing: true }
-            Rectangle { x: -3.5; y: 3; width: 7; height: 1.5; radius: 0.75; color: Cores.ouro; antialiasing: true }
-        }
-
-        Rectangle {
-            anchors.centerIn: parent
-            width: disco.miolo
-            height: width
-            radius: width / 2
-            gradient: Gradient {
-                GradientStop { position: 0; color: Cores.imperial }
-                GradientStop { position: 1; color: Cores.noite }
-            }
-            Kirigami.Icon {
-                roundToIconSize: false
-                anchors.centerIn: parent
-                width: parent.width * 0.42
-                height: width
-                source: "emblem-music-symbolic"
-                isMask: true
-                color: Cores.celeste
-                visible: imagem.status !== Image.Ready
-            }
-        }
-
-        Image {
-            id: imagem
-            anchors.centerIn: parent
-            width: disco.miolo
-            height: width
-            source: disco.endereco
-            asynchronous: true
-            // Much bigger than the space, and the GPU scales it down. No jagged edges that way.
-            sourceSize: Qt.size(512, 512)
-            mipmap: true
-            fillMode: Image.PreserveAspectCrop
-            visible: false
-        }
-        Rectangle {
-            id: recorte
-            anchors.fill: imagem
-            radius: width / 2
-            visible: false
-            layer.enabled: true
-            layer.smooth: true
-        }
-        MultiEffect {
-            anchors.fill: imagem
-            source: imagem
-            maskEnabled: true
-            maskSource: recorte
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1
-            autoPaddingEnabled: false
-            opacity: imagem.status === Image.Ready ? 1 : 0
-            scale: toque.containsMouse ? 1.03 : 1
-            Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }
-            Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
-        }
-        Rectangle {
-            anchors.fill: imagem
-            radius: width / 2
-            color: "transparent"
-            border.width: 1
-            border.color: Cores.silver
-            opacity: toque.containsMouse ? 0.5 : 0.18
-            Behavior on opacity { NumberAnimation { duration: 180 } }
-        }
-
-        MouseArea {
-            id: toque
-            anchors.fill: imagem
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            Accessible.role: Accessible.Button
-            Accessible.name: "Abrir o programa de música"
-            onClicked: disco.clicado()
-        }
-    }
-
-    // The volume: the symbol, which mutes on click, and a slider that appears with the mouse.
+    // The volume: the symbol, which mutes on click, and a thin line.
     component Volume: Item {
         id: volume
-        readonly property real valor: root.tocador?.volume ?? 0
-        readonly property bool aberto: sobre.hovered || arrasto.pressed
+        readonly property real valor: Math.min(1, root.tocador?.volume ?? 0)
         property real antes: 0.5
 
-        implicitWidth: 70
-        implicitHeight: 28
+        width: 70 * root.u
         visible: root.tocador?.canControl ?? false
 
-        HoverHandler { id: sobre }
-
-        MouseArea {
-            id: arrasto
-            anchors.left: parent.left
-            anchors.right: emudecer.left
-            anchors.rightMargin: 4
-            height: parent.height
-            opacity: volume.aberto ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
-            Accessible.role: Accessible.Slider
-            Accessible.name: "Volume"
-            function levar(x) {
-                root.tocador.volume = Math.min(1, Math.max(0, x / width));
-            }
-            onPressed: evento => levar(evento.x)
-            onPositionChanged: evento => levar(evento.x)
-
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width
-                height: 3
-                radius: 1.5
-                color: Cores.silver
-                opacity: 0.2
-            }
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width * Math.min(1, volume.valor)
-                height: 3
-                radius: 1.5
-                color: Cores.indicador
-            }
-        }
         Botao {
             id: emudecer
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
             discreto: true
             icone: volume.valor <= 0 ? "audio-volume-muted-symbolic"
                  : volume.valor < 0.5 ? "audio-volume-low-symbolic" : "audio-volume-high-symbolic"
@@ -530,64 +515,108 @@ Item {
                 }
             }
         }
+        MouseArea {
+            id: arrasto
+            anchors.left: emudecer.right
+            anchors.leftMargin: 2 * root.u
+            anchors.right: parent.right
+            height: parent.height
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Volume"
+            function levar(x) {
+                root.tocador.volume = Math.min(1, Math.max(0, x / width));
+            }
+            onPressed: evento => levar(evento.x)
+            onPositionChanged: evento => {
+                if (pressed) {
+                    levar(evento.x);
+                }
+            }
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: 1
+                color: Cores.silver
+                opacity: 0.25
+            }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width * volume.valor
+                height: arrasto.containsMouse || arrasto.pressed ? 3 : 2
+                color: Cores.silver
+                opacity: 0.85
+            }
+        }
     }
 
-    // The progress. The click area is taller than the line, or nobody would ever hit it.
+    // The progress. Click or drag: the song only jumps when you let go. The click area is as tall
+    // as the buttons, much more than the line.
     component Andamento: Item {
-        id: andamento
+        id: barra
         property var tocador
-        readonly property real fracao: root.duracao > 0
-            ? Math.min(1, Math.max(0, (tocador?.position ?? 0) / root.duracao)) : 0
+        readonly property real fracao: root.fracao
         readonly property bool pode: (tocador?.canSeek ?? false) && root.duracao > 0
-        opacity: root.duracao > 0 ? 1 : 0 // disappears, but keeps its place
-
-        implicitHeight: 14
+        readonly property bool levando: ajuste.pressed
+        property real destino: 0
+        readonly property real onde: levando ? destino : fracao
+        opacity: root.duracao > 0 ? 1 : 0
 
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
-            height: 2
-            radius: 1
+            height: 1
             color: Cores.silver
-            opacity: 0.16
+            opacity: 0.3
         }
         Rectangle {
-            id: feito
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width * andamento.fracao
-            height: 2
-            radius: 1
-            color: Cores.celeste
-            Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }
-        }
-        // A little star marks the spot when the mouse gets there.
-        Shape {
-            anchors.verticalCenter: parent.verticalCenter
-            x: feito.width - 7
-            width: 14
-            height: 14
-            preferredRendererType: Shape.CurveRenderer
-            scale: ajuste.containsMouse && andamento.pode ? 1 : 0
-            Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
-            ShapePath {
-                strokeWidth: -1
-                fillColor: Cores.silver
-                PathSvg { path: "M7 0Q7.9 6.1 14 7Q7.9 7.9 7 14Q6.1 7.9 0 7Q6.1 6.1 7 0Z" }
+            width: parent.width * barra.onde
+            height: ajuste.containsMouse || barra.levando ? 3 : 2
+            Behavior on width { enabled: !barra.levando; NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Qt.alpha(Cores.silver, 0.45) }
+                GradientStop { position: 1; color: root.lume }
             }
+        }
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            x: parent.width * barra.onde - width / 2
+            width: 8 * root.u
+            height: width
+            radius: width / 2
+            color: root.lume
+            scale: ajuste.containsMouse || barra.levando ? 1 : 0
+            Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutQuint } }
         }
 
         MouseArea {
             id: ajuste
+            objectName: "andamento"
             anchors.fill: parent
             hoverEnabled: true
-            enabled: andamento.pode
+            preventStealing: true
+            enabled: barra.pode
             cursorShape: Qt.PointingHandCursor
-            onClicked: evento => {
-                andamento.tocador.position = evento.x / width * root.duracao;
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Andamento da música"
+            function mirar(x) {
+                barra.destino = Math.min(1, Math.max(0, x / width));
             }
+            onPressed: evento => mirar(evento.x)
+            onPositionChanged: evento => {
+                if (pressed) {
+                    mirar(evento.x);
+                }
+            }
+            onReleased: barra.tocador.position = barra.destino * root.duracao
         }
     }
 
+    // Only the symbol. It gets the light when the mouse is there.
     component Botao: MouseArea {
         id: botao
         property string icone
@@ -596,10 +625,12 @@ Item {
         // When on, the symbol turns blue.
         property bool aceso: false
 
-        implicitWidth: principal ? 34 : 28
-        implicitHeight: implicitWidth
+        implicitWidth: (principal ? 31 : 25) * root.u
+        implicitHeight: 26 * root.u
         hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
         activeFocusOnTab: true
+        onActiveFocusChanged: root.focados += activeFocus ? 1 : -1
         opacity: enabled ? 1 : 0.35
         scale: pressed ? 0.92 : 1
         Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutQuint } }
@@ -607,27 +638,24 @@ Item {
         Keys.onSpacePressed: clicked(null)
         Keys.onReturnPressed: clicked(null)
 
-        // The main one is a light disc with a dark symbol. The others just light up.
         Rectangle {
             anchors.fill: parent
-            radius: width / 2
-            color: Cores.silver
-            opacity: botao.principal ? (botao.containsMouse ? 1 : 0.92)
-                                     : (botao.containsMouse ? 0.14 : 0)
-            border.width: botao.activeFocus ? 2 : 0
-            border.color: Cores.indicador
-            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
+            color: "transparent"
+            border.width: 1
+            border.color: Cores.silver
+            opacity: 0.6
+            visible: botao.activeFocus
         }
         Kirigami.Icon {
             roundToIconSize: false
             anchors.centerIn: parent
-            width: botao.principal ? 18 : botao.discreto ? 15 : 17
+            width: Math.round((botao.principal ? 21 : botao.discreto ? 13 : 15) * root.u)
             height: width
             source: botao.icone
             isMask: true
-            color: botao.principal ? Cores.void_ : botao.aceso ? Cores.celeste : Cores.silver
-            opacity: botao.discreto && !botao.aceso && !botao.containsMouse ? 0.45 : 1
-            Behavior on opacity { NumberAnimation { duration: 160 } }
+            color: botao.aceso ? Cores.celeste : Cores.silver
+            opacity: botao.containsMouse || botao.principal ? 1 : botao.aceso ? 0.9 : botao.discreto ? 0.45 : 0.75
+            Behavior on opacity { NumberAnimation { duration: 180 } }
         }
     }
 }

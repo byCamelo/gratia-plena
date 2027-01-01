@@ -10,7 +10,8 @@ NOME = "GratiaPlena"
 ESQUEMA = f"konsole/{NOME}.colorscheme"
 PERFIL = f"konsole/{NOME}.profile"
 PROMPT = "gratiaplena-terminal/prompt.sh"
-ORACOES = "gratiaplena-terminal/oracoes.png"
+ORACOES = "gratiaplena-terminal/oracoes.webp"
+BIBLIA = "gratiaplena-terminal/biblia"  # for the "ave" command
 # Needs the blur, or the text from the window behind gets mixed up with the terminal's.
 OPACIDADE = 0.88
 
@@ -53,6 +54,7 @@ def gerar(tons: dict, destino: Path) -> None:
     (destino / PERFIL).write_text(PERFIL_TEXTO, encoding="utf-8")
     for arquivo in (PROMPT, ORACOES):
         shutil.copyfile(paleta.RAIZ / "tema" / "terminal" / Path(arquivo).name, destino / arquivo)
+    shutil.copytree(paleta.RAIZ / "tema" / "terminal" / "biblia", destino / BIBLIA, dirs_exist_ok=True)
 
 
 def _esquema(tons: dict) -> str:

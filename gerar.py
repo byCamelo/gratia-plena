@@ -38,6 +38,7 @@ NOSSOS = [
     terminal.PERFIL,
     terminal.PROMPT,
     terminal.ORACOES,
+    terminal.BIBLIA,
     str(Path(tema_global.WALLPAPER).parent),
     f"{sistema.FONTES}/GratiaSerif-*",
     f"{sistema.ESTILO}/styles/{estilo_dos_programas.ID}",

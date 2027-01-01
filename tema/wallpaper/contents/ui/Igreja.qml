@@ -79,7 +79,11 @@ Item {
         Image {
             id: imagem
             anchors.fill: parent
-            source: Qt.resolvedUrl("../images/igreja.webp")
+            // At the size of the screen: a 4K photo on a smaller one is just memory thrown away.
+            // The name only comes in once the size is known, or it would be opened twice.
+            sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
+            source: width > 0 ? Qt.resolvedUrl("../images/igreja.webp") : ""
+            retainWhileLoading: true
             asynchronous: true
         }
 

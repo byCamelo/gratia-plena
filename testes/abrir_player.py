@@ -83,14 +83,14 @@ def main(pacote, faixa="", duracao="240000000", lugar="60000000"):
               if i.metaObject().indexOfProperty("elide") >= 0 and i.isVisible()]
     largura = vista.width()
     if faixa:
-        # The buttons say who they are; the progress line and the cover I find by position.
+        # The buttons say who they are by their icon, and the rest by name.
         def meio(item):
             return item.mapToScene(QPointF(item.width() / 2, item.height() / 2)).toPoint()
         icones = {i.property("icone"): meio(i) for i in raiz.findChildren(QQuickItem)
                   if i.property("icone")}
         raiz.repetir.connect(lambda: tocador.chamadas.append("repetir"))
         raiz.trocarFonte.connect(lambda: tocador.chamadas.append("trocar"))
-        y = icones["media-skip-forward-symbolic"].y()
+        nomes = {i.objectName(): meio(i) for i in raiz.findChildren(QQuickItem) if i.objectName()}
         for ponto in (icones["media-skip-forward-symbolic"],
                       icones["media-playback-pause-symbolic"],
                       icones["media-skip-backward-symbolic"],
@@ -98,8 +98,8 @@ def main(pacote, faixa="", duracao="240000000", lugar="60000000"):
                       icones["media-playlist-repeat-symbolic"],
                       icones["audio-volume-high-symbolic"],  # mutes
                       icones["audio-volume-high-symbolic"],  # and back
-                      QPoint(largura - 17, 9),               # the app the sound comes from
-                      QPoint(largura // 2 + 60, y + 25), QPoint(46, 46)):
+                      nomes["fonte"],                        # the app the sound comes from
+                      nomes["andamento"] + QPoint(20, 0), nomes["pintura"]):
             QTest.mouseClick(vista, Qt.LeftButton, Qt.NoModifier, ponto)
             QTest.qWait(30)
         raiz.metaObject().invokeMethod(raiz, "mudarVolume", Q_ARG("QVariant", 0.9))

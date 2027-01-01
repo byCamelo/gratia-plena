@@ -7,7 +7,7 @@
     }
     const painel = new Panel;
     painel.location = "top";
-    painel.height = 112;
+    painel.height = 92;
     painel.lengthMode = "fit";
     painel.alignment = "center";
     painel.floating = true;

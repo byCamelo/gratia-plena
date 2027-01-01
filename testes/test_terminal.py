@@ -1,6 +1,7 @@
 """The terminal: colors, Konsole's profile and the prompt, in a real bash."""
 
 import json
+import lzma
 import os
 import re
 import shutil
@@ -284,6 +285,55 @@ class TesteTerminal(unittest.TestCase):
                     prompt = re.sub(r"\x1b\[[0-9;]*m|[\x01\x02]", "",
                                     re.search(r"<<(.*?)>>", fim.stdout, re.S)[1])
                     self.assertRegex(prompt, "^\\n\\S+@\\S+  ~\\S*" + git + "\\n✦ $")
+
+    def ave(self, colunas=80, qual="", **ambiente):
+        fim = self.rodar_bash(f"COLUMNS={colunas}; echo '<<'; ave {qual}; echo '>>'\n", **ambiente)
+        texto = re.search(r"<<\n(.*?)>>", fim.stdout, re.S)[1]
+        return [linha.strip() for linha in re.sub(r"\x1b\[[0-9;]*m", "", texto).split("\n") if linha]
+
+    def biblias(self):
+        return {a.stem: dict(linha.split("\t") for linha in lzma.decompress(a.read_bytes())
+                             .decode().splitlines())
+                for a in (paleta.RAIZ / "tema" / "terminal" / "biblia").iterdir()}
+
+    def test_biblia_inteira(self):
+        biblias = self.biblias()
+        self.assertEqual(set(biblias), {"pt", "en", "es", "fr", "de", "la"})
+        for lingua, versos in biblias.items():
+            with self.subTest(lingua=lingua):
+                livros = {re.sub(r" \d+[:,]\d+$", "", onde) for onde in versos}
+                # the Protestant translations have 66 books, and Menge keeps the others apart
+                self.assertEqual(len(livros), 66 if lingua in ("pt", "es") else 73)
+                self.assertGreater(len(versos), 31000)
+                for onde, texto in versos.items():
+                    self.assertRegex(texto, r"^[^\[\]{}<>*#\"«»\t]{5,530}$", onde)
+        self.assertEqual(biblias["la"]["Lucas 1,28"][:12], "Et ingressus")
+        self.assertIn("full of grace", biblias["en"]["Luke 1:28"])
+        self.assertEqual(biblias["es"]["Génesis 1,1"], "En el principio crió Dios los cielos y la tierra.")
+
+    def test_ave(self):
+        """A whole verse, in the language of the wallpaper, or the system's, or Latin."""
+        versos = self.biblias()
+        terminal.gerar(paleta.carregar(), self.casa / ".local" / "share")
+        escolha = self.casa / ".config" / "plasma-org.kde.plasma.desktop-appletsrc"
+        for lingua, ambiente, escolhida in (("fr", {"LANG": "fr_FR.UTF-8"}, ""), ("la", {"LANG": "ja_JP.UTF-8"}, ""),
+                                            ("pt", {"LANG": "en_US.UTF-8"}, "pt"),
+                                            ("la", {"LANG": "C.UTF-8"}, "../x")):
+            with self.subTest(lingua=lingua, escolhida=escolhida):
+                escolha.write_text(f"[a]\nLinguaDoEvangelho={escolhida}\n" if escolhida else "[a]\n")
+                saudacao, *verso, onde = self.ave(50, **ambiente)
+                self.assertIn("gratia plena", saudacao)
+                self.assertEqual(" ".join(verso), versos[lingua][onde])
+                self.assertLessEqual(max(map(len, verso)), 42)
+
+    def test_ave_na_lingua_pedida(self):
+        terminal.gerar(paleta.carregar(), self.casa / ".local" / "share")
+        versos = self.biblias()
+        for pedida, vem in (("de", "de"), ("../../x", "la")):
+            self.assertIn(self.ave(qual=pedida, LANG="pt_BR.UTF-8")[-1], versos[vem])
+
+    def test_ave_sem_os_versiculos(self):
+        self.assertEqual(len(self.ave()), 1)
 
     def test_less_usa_a_tela_alternativa(self):
         """With X, the mouse wheel stops scrolling inside man and git."""

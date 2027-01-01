@@ -2,6 +2,7 @@
 // screen. Talks to anything that speaks MPRIS (Spotify, browsers, VLC...).
 import QtQuick
 import QtQuick.Layouts
+import org.kde.ksvg as KSvg
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.private.mpris as Mpris
@@ -57,12 +58,49 @@ PlasmoidItem {
     }
     onAbertoChanged: abrirOuNao()
     onPainelChanged: Qt.callLater(abrirOuNao)
-    // When the session starts, Plasma shows the panel after we asked it not to.
-    Connections {
-        target: root.painel
-        function onVisibleChanged() {
-            Qt.callLater(root.abrirOuNao);
+
+    // The player draws its own frame, so the panel under it goes away. Same rule: only if the
+    // player is alone there. Plasma measures the clickable area by that background, and without
+    // it the clicks would go right through. So "medida", which nobody sees, gives the measure
+    // first, and only then the background leaves. In the other order Plasma doesn't notice.
+    property bool semFundo: false
+    property Item desenhoDoPainel: null
+    function medirDeNovo() {
+        semFundo = false;
+        espera.restart();
+    }
+    onSozinhoChanged: medirDeNovo()
+    onHeightChanged: medirDeNovo()
+    Timer {
+        id: espera
+        interval: 400
+        running: true
+        onTriggered: {
+            let item = root.parent;
+            while (item && item.panelMask === undefined) {
+                item = item.parent;
+            }
+            root.desenhoDoPainel = item;
+            root.semFundo = root.sozinho && item !== null;
         }
+    }
+    KSvg.FrameSvgItem {
+        id: medida
+        anchors.fill: parent
+        opacity: 0
+        imagePath: "solid/widgets/panel-background"
+    }
+    Binding {
+        target: root.desenhoDoPainel
+        property: "panelMask"
+        value: medida.mask
+        when: root.sozinho && root.desenhoDoPainel !== null
+    }
+    Binding {
+        target: root.semFundo ? Plasmoid.containment : null
+        property: "backgroundHints"
+        value: PlasmaCore.Types.NoBackground
+        when: root.semFundo
     }
 
     fullRepresentation: Player {
@@ -74,8 +112,6 @@ PlasmoidItem {
         onRepetir: root.tocador.loopStatus = [Mpris.LoopStatus.Playlist, Mpris.LoopStatus.Track,
                                               Mpris.LoopStatus.None][repeticao]
         onTrocarFonte: root.trocarFonte()
-        folgaX: 6
-        folgaY: 3
         Layout.minimumWidth: implicitWidth
         Layout.preferredWidth: implicitWidth
         Layout.maximumWidth: implicitWidth

@@ -8,7 +8,7 @@
 enum { ESCALA = 2, LARGURA = 1920 * ESCALA, ALTURA = 1080 * ESCALA };
 static const float DESLOCAMENTO = 100 * ESCALA;    // shifts the scene right, so the veil leaves the center
 static const float FIM_DO_ESTICADO = 800 * ESCALA; // up to here the haze on the left stretches to cover the gap
-static const float OPACIDADE_DA_MARCA = .16f;
+static const float OPACIDADE_DA_MARCA = .24f;
 
 // Wipes the bright line on the wall, above the veil, by joining the colors on both sides.
 static void apagar_risco(unsigned char *foto) {
@@ -82,6 +82,9 @@ int main(int argc, char **argv) {
 
             cor = preto_do_tema(cor);
             float opacidade = marca[y * LARGURA + x] / 255.f * OPACIDADE_DA_MARCA;
+            // the wood behind the logo would show through as reddish stains, so the glass is all blue
+            float vidro = limitar(opacidade / OPACIDADE_DA_MARCA * 2.5f);
+            cor = puxar(cor, luz(cor), .72f, .98f, 1.60f, vidro, vidro, vidro);
             cor = puxar(cor, 1, .62f, .72f, .92f, opacidade, opacidade, opacidade);
             gravar_com_grao(saida, cor);
         }

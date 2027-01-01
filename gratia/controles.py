@@ -78,6 +78,19 @@ def _folha(quadros: list, cor: dict, extras=(), definicoes=(), esticar=True) -> 
     return documento(240, altura, pecas + list(extras), definicoes)
 
 
+# How the light fades, from the center out: slowly at first and slowly at the end, so there's no
+# ring where it stops.
+QUEDA = ((0, 1), (.2, .9), (.35, .72), (.5, .5), (.65, .28), (.8, .1), (.9, .03), (1, 0))
+
+
+def luz(nome, x, y, cor, forca, raio=TAM / 2):
+    """A soft round light in the middle of a frame, gone before it reaches the edge."""
+    return gradiente("radialGradient", nome,
+                     {"cx": x + TAM / 2, "cy": y + TAM / 2, "r": raio},
+                     [(pos, cor["icone_cobalto_claro"], round(forca * parte, 3))
+                      for pos, parte in QUEDA])
+
+
 def _realce(cor, nome, y, topo, base):
     """A blue that darkens downwards, like the active app on the panel."""
     return gradiente("linearGradient", nome, {"x1": 0, "y1": y, "x2": 0, "y2": y + TAM},
@@ -129,14 +142,20 @@ def _campo(cor) -> str:
 
 
 def _abas(cor) -> str:
-    """The active tab is a pill. No little line under the name."""
-    pilula = dict(fundo=cor["royal"], opacidade=0.4)
-    return _folha([
-        ("north-active-tab", dict(**pilula, margem=(8, 6))),
-        ("south-active-tab", dict(**pilula, margem=(8, 6))),
-        ("east-active-tab", dict(**pilula, margem=6)),
-        ("west-active-tab", dict(**pilula, margem=6)),
-    ], cor)
+    """The active tab is a pill. No little line under the name.
+
+    Plasma reuses this drawing on the panel, behind the icon whose popup is open. There it's
+    only a light. North stays a pill because it's the one the real tabs use.
+    """
+    luzes = [(f"{lado}-active-tab", margem) for lado, margem in
+             (("south", (8, 6)), ("east", 6), ("west", 6))]
+    return _folha(
+        [("north-active-tab", dict(fundo=cor["royal"], opacidade=0.4, margem=(8, 6)))]
+        + [(nome, dict(fundo=f"url(#luz-{nome})", raio=1, margem=margem))
+           for nome, margem in luzes],
+        # The whole light fits in the center piece, so a wide frame (the tray) gets an ellipse.
+        cor, definicoes=[luz(f"luz-{nome}", 0, 60 * (i + 1), cor, 0.34, raio=TAM / 2 - 1)
+                         for i, (nome, _) in enumerate(luzes)])
 
 
 def _disco(nome, x, y, lado, raio, tom, cor, opacidade=None, traco=None) -> str:

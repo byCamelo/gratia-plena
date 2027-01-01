@@ -14,7 +14,7 @@ from gratia.pecas_svg import (canto, documento, filete, filete_canto, gradiente,
 
 ID = "gratiaplena"
 # Changed an SVG? Bump this. Plasma caches the drawings and only rereads on a new version.
-VERSAO = "2.6"
+VERSAO = "2.9"
 LADOS = ["top", "bottom", "left", "right"]
 
 # Frames are drawn at 40x40, the size of a panel button.
@@ -48,8 +48,8 @@ TRACOS = {
     "normal": (6, "prata_apagada"),
     "minimized": (4, "prata_apagada"),
 }
-# state -> opacity of the royal gradient, top and bottom
-GRADIENTES = {"focus": (0.08, 0.36), "focus-hover": (0.16, 0.46)}
+# state -> how strong the light behind the icon is
+LUZES = {"hover": 0.2, "focus": 0.28, "focus-hover": 0.38}
 # Without focus-hover, the active app would use hover under the mouse and lose its line.
 ESTADOS = ["normal", "hover", "focus", "minimized", "attention", "progress",
            "focus-hover"]
@@ -77,6 +77,8 @@ def gerar(tons: dict, destino: Path) -> Path:
         "dialogs/background.svg": _popup(cor, 18, 10),
         "widgets/tooltip.svg": _popup(cor, 12, 6),
         "widgets/tasks.svg": _tarefas(cor),
+        # The same buttons with no light and no line, for when the clock draws those (Luzes.qml).
+        "widgets/gratiaplena-tarefas.svg": _tarefas(cor, parados=True),
         # The panel and the tooltips ask for these paths by name.
         "solid/widgets/panel-background.svg": _barra(cor),
         # Plasma calls this one "solid", but only uses it on request. Our menu is the one asking:
@@ -133,7 +135,7 @@ def _popup(cor: dict, raio: int, margem: int, opacidade=None) -> str:
     return documento(320, 320, pecas)
 
 
-def _tarefas(cor: dict) -> str:
+def _tarefas(cor: dict, parados=False) -> str:
     """Task buttons: one 40x40 frame per state."""
     definicoes = []
     # Without this Plasma repeats the borders and the lines come out doubled.
@@ -143,17 +145,11 @@ def _tarefas(cor: dict) -> str:
         # The dot is 5 px and the border only 4, so it doesn't fit.
         base = 5 if estado == "attention" else 4
         fundo, opacidade = None, None
-        if estado == "hover":
-            fundo = cor["noite"]
-        elif estado == "progress":
+        if estado == "progress":
             fundo, opacidade = cor["imperial"], 0.6
-        elif estado in GRADIENTES:
-            topo, fim = GRADIENTES[estado]
-            nome = f"fundo-{estado}"
-            definicoes.append(gradiente(
-                "linearGradient", nome, {"x1": 0, "y1": oy, "x2": 0, "y2": oy + TAM},
-                [(0, cor["royal"], topo), (1, cor["royal"], fim)]))
-            fundo = f"url(#{nome})"
+        elif estado in LUZES and not parados:
+            definicoes.append(controles.luz(f"luz-{estado}", 0, oy, cor, LUZES[estado]))
+            fundo = f"url(#luz-{estado})"
 
         for pos, x, y, w, h in _grade(0, oy, 4, base):
             if fundo is None:
@@ -162,7 +158,7 @@ def _tarefas(cor: dict) -> str:
                 formas = [canto(pos, x, y, w, h, 4, fundo, opacidade)]
             else:
                 formas = [rect(x, y, w, h, fundo, opacidade=opacidade)]
-            if pos == "bottom" and estado in TRACOS:
+            if pos == "bottom" and estado in TRACOS and not parados:
                 largura, tom = TRACOS[estado]
                 formas.append(rect((TAM - largura) // 2, oy + 37, largura, 2,
                                    cor[tom], raio=1))

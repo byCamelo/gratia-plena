@@ -63,9 +63,26 @@ PlasmoidItem {
         onClicked: root.expanded = !estavaAberto
 
         Kirigami.Icon {
+            id: icone
             anchors.fill: parent
             source: "gratia-plena-menu"
             active: parent.containsMouse
+        }
+        Estrelas {
+            id: estrelas
+            anchors.centerIn: icone
+            width: icone.paintedWidth
+            height: icone.paintedHeight
+        }
+        Loader {
+            id: vigia
+            source: "RelogioDoSistema.qml"
+        }
+        Connections {
+            target: vigia.item
+            function onTimeChanged() {
+                estrelas.agora = new Date();
+            }
         }
     }
 

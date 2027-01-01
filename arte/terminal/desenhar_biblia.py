@@ -23,9 +23,9 @@ from PySide6.QtGui import (QColor, QFont, QFontDatabase, QFontMetricsF, QGuiAppl
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from gratia import paleta  # noqa: E402
 
-DESTINO = paleta.RAIZ / "tema" / "terminal" / "oracoes.png"
+DESTINO = paleta.RAIZ / "tema" / "terminal" / "oracoes.webp"
 LARGURA, ALTURA = 2560, 1440
-DO_MENU = paleta.RAIZ / "tema" / "menu_apps" / "oracoes.png"
+DO_MENU = paleta.RAIZ / "tema" / "menu_apps" / "oracoes.webp"
 # The size of Menu.qml plus the bleed. Works at any scale, since Qt enlarges the image.
 RECORTE = 720 + 2 * 8, 580 + 2 * 8
 FONTE = Path(__file__).with_name("ManufacturingConsent.ttf")

@@ -68,7 +68,11 @@ Item {
         Image {
             id: imagem
             anchors.fill: parent
-            source: Qt.resolvedUrl("../images/dolorosa.webp")
+            // At the size of the screen: a 4K photo on a smaller one is just memory thrown away.
+            // The name only comes in once the size is known, or it would be opened twice.
+            sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
+            source: width > 0 ? Qt.resolvedUrl("../images/dolorosa.webp") : ""
+            retainWhileLoading: true
             asynchronous: true
         }
 
@@ -107,11 +111,18 @@ Item {
         Binding { target: evangelho.item; property: "linguaEscolhida"; value: root.configuration.LinguaDoEvangelho ?? "" }
     }
 
+    Loader {
+        id: vigia
+        active: root.viva
+        source: "Coberta.qml"
+        anchors.fill: parent
+    }
+
     // Everything moves so slowly that 12 frames per second is plenty, and the GPU barely works.
     Timer {
         interval: 83
         repeat: true
-        running: root.viva && luz.visible && root.visible
+        running: root.viva && luz.visible && root.visible && !(vigia.item?.coberta ?? false)
         onTriggered: luz.volta = (Date.now() % 900000) / 900000
     }
 }

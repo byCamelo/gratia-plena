@@ -31,6 +31,43 @@ PlasmoidItem {
         }
     }
 
+    // The notifications, dressed by this theme (see Mensageiro.qml). Plasma's widget for them may
+    // load after the clock, so it tries a few times, and then leaves everything as it was.
+    Loader {
+        id: mensageiro
+        active: false
+        source: "Mensageiro.qml"
+    }
+    Timer {
+        property int tentativas: 0
+        interval: 1500
+        running: mensageiro.status !== Loader.Ready && tentativas < 8
+        repeat: true
+        onTriggered: {
+            tentativas++;
+            mensageiro.active = false;
+            mensageiro.active = true;
+        }
+    }
+
+    // The light behind the apps (see Luzes.qml). Same story: the list of apps may come later.
+    Loader {
+        id: luzes
+        active: false
+        source: "Luzes.qml"
+    }
+    Timer {
+        property int tentativas: 0
+        interval: 1000
+        running: !(luzes.item?.pronto ?? false) && tentativas < 10
+        repeat: true
+        onTriggered: {
+            tentativas++;
+            luzes.active = false;
+            luzes.active = true;
+        }
+    }
+
     toolTipMainText: ""
     toolTipSubText: ""
 
@@ -47,6 +84,7 @@ PlasmoidItem {
 
     fullRepresentation: Calendario {
         agora: root.agora
+        lingua: Plasmoid.configuration.LinguaDoRosario ?? ""
         aberto: root.expanded
         Layout.minimumWidth: implicitWidth
         Layout.minimumHeight: implicitHeight

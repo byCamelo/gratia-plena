@@ -1,4 +1,5 @@
-// The calendar: time on top, with the ring of the canonical hours, and the month below.
+// The calendar: time on top, with the mysteries of the day and the ring of the canonical hours,
+// and the month below. The days of Our Lady are in gold.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -7,6 +8,11 @@ import "cores.js" as Cores
 import "data_sem_ano.js" as Data
 import "horas_canonicas.js" as Horas
 import "dias_do_mes.js" as Mes
+import "calendario.js" as Liturgia
+import "marianas.js" as Marianas
+import "misterios.js" as Misterios
+import "pais.js" as Pais
+import "textos_do_rosario.js" as Rosario
 
 Item {
     id: root
@@ -15,6 +21,12 @@ Item {
     property bool aberto: true
     // How many months away from the current one.
     property int passo: 0
+    // "pt", "en"... for the mysteries and the feasts. Empty follows the system.
+    property string lingua: ""
+    readonly property var rosario: Rosario.na(lingua, Qt.locale().name)
+    // The feast under the mouse. Without one, today's.
+    property string apontada: ""
+    readonly property string deHoje: passo === 0 ? festa(agora.getFullYear(), agora.getMonth(), agora.getDate()) : ""
 
     readonly property var idioma: Qt.locale()
     readonly property date mostrado: new Date(agora.getFullYear(), agora.getMonth() + passo, 1)
@@ -32,7 +44,11 @@ Item {
     }
 
     implicitWidth: 7 * celula + 32
-    implicitHeight: 408
+    implicitHeight: 454
+
+    function festa(ano, mes, d) {
+        return Marianas.festa(ano, mes + 1, d, Pais.PAIS, Liturgia.evangelho);
+    }
 
     // Opened again? Back to this month.
     onAbertoChanged: if (aberto) passo = 0
@@ -76,6 +92,14 @@ Item {
                     font.pixelSize: 14
                     font.weight: Font.Light
                     opacity: 0.75
+                }
+                Texto {
+                    Layout.topMargin: 7
+                    text: root.rosario[Misterios.doDia(root.agora)]
+                    font.family: "Gratia Serif"
+                    font.pixelSize: 15
+                    color: Cores.celeste
+                    opacity: 0.9
                 }
             }
 
@@ -195,14 +219,26 @@ Item {
             }
         }
 
-        Item { Layout.fillHeight: true }
+        Texto {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignBottom
+            text: root.rosario[root.apontada || root.deHoje] ?? ""
+            font.family: "Gratia Serif"
+            font.pixelSize: 15
+            elide: Text.ElideRight
+            color: Cores.ouro
+        }
     }
 
     component Dia: Item {
+        id: dia
         required property var modelData
         readonly property bool hoje: modelData.dia === root.agora.getDate()
             && modelData.mes === root.agora.getMonth()
             && modelData.ano === root.agora.getFullYear()
+        readonly property string festa: root.festa(modelData.ano, modelData.mes, modelData.dia)
 
         width: root.celula
         height: 38
@@ -214,8 +250,8 @@ Item {
             radius: 17
             visible: parent.hoje
             gradient: Gradient {
-                GradientStop { position: 0; color: Cores.indicador }
-                GradientStop { position: 1; color: Cores.royal }
+                GradientStop { position: 0; color: dia.festa ? Qt.lighter(Cores.ouro, 1.15) : Cores.indicador }
+                GradientStop { position: 1; color: dia.festa ? Qt.darker(Cores.ouro, 1.3) : Cores.royal }
             }
         }
         Rectangle {
@@ -223,20 +259,40 @@ Item {
             width: 34
             height: 34
             radius: 17
-            color: Cores.royal
+            color: parent.festa ? Cores.ouro : Cores.royal
             opacity: sobre.hovered && !parent.hoje ? 0.3 : 0
             Behavior on opacity { NumberAnimation { duration: 160 } }
         }
         Texto {
             anchors.centerIn: parent
             text: parent.modelData.dia
-            color: parent.hoje ? Cores.icone_branco : parent.modelData.domingo ? Cores.celeste
-                                                                              : Cores.silver
+            color: parent.hoje ? (parent.festa ? Cores.void_ : Cores.icone_branco)
+                 : parent.festa ? Cores.ouro : parent.modelData.domingo ? Cores.celeste : Cores.silver
             font.pixelSize: 13
-            font.weight: parent.hoje ? Font.DemiBold : Font.Normal
+            font.weight: parent.hoje || parent.festa ? Font.DemiBold : Font.Normal
             opacity: parent.modelData.fora ? 0.28 : 1
         }
-        HoverHandler { id: sobre }
+        // and a little dot, so it isn't only a matter of color
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 30
+            width: 3
+            height: 3
+            radius: 1.5
+            color: Cores.ouro
+            visible: dia.festa !== "" && !dia.hoje
+            opacity: dia.modelData.fora ? 0.28 : 1
+        }
+        HoverHandler {
+            id: sobre
+            onHoveredChanged: {
+                if (hovered) {
+                    root.apontada = dia.festa;
+                } else if (root.apontada === dia.festa) {
+                    root.apontada = "";
+                }
+            }
+        }
     }
 
     component Seta: MouseArea {

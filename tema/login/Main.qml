@@ -468,37 +468,35 @@ Rectangle {
             id: nome
             visible: !root.digitaNome
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 262 * root.u
-            // Thin capitals with some air between them, like an inscription in stone.
+            y: 260 * root.u
             font.italic: false
-            font.weight: Font.Light
-            font.capitalization: Font.AllUppercase
-            font.letterSpacing: 3.2 * root.u
-            leftPadding: font.letterSpacing // the last letter also gets a space, this evens it out
+            font.weight: Font.Medium
+            font.capitalization: Font.SmallCaps
+            font.letterSpacing: 1.1 * root.u
             width: Math.min(implicitWidth, parent.width - 90 * root.u)
             elide: Text.ElideRight
-            font.pixelSize: Math.round(25 * root.u)
+            font.pixelSize: Math.round(23 * root.u)
             text: root.pessoa?.apelido ?? ""
         }
         TextInput {
             id: nomeDigitado
             visible: root.digitaNome
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 252 * root.u
+            y: 262 * root.u
             width: 300 * root.u
             horizontalAlignment: TextInput.AlignHCenter
             clip: true
             color: Cores.silver
             selectionColor: Cores.imperial
-            font { family: "Cormorant Garamond"; weight: Font.Light; pixelSize: Math.round(30 * root.u) }
+            font { family: "Cormorant Garamond"; weight: Font.Medium; pixelSize: Math.round(23 * root.u) }
             KeyNavigation.tab: senha
             onAccepted: senha.forceActiveFocus()
             Keys.onEscapePressed: root.fechar()
             Serifa {
                 anchors.centerIn: parent
                 visible: nomeDigitado.text === ""
-                opacity: 0.45
-                font.pixelSize: Math.round(34 * root.u)
+                opacity: 0.5
+                font.pixelSize: Math.round(23 * root.u)
                 text: root.dizer.nome
             }
         }
@@ -507,7 +505,7 @@ Rectangle {
             Letra {
                 required property int modelData
                 x: parent.width / 2 + modelData * 205 * root.u - width / 2
-                y: 258 * root.u
+                y: 256 * root.u
                 font.pixelSize: Math.round(30 * root.u)
                 font.weight: Font.Light
                 opacity: seta.containsMouse ? 1 : 0.5
@@ -516,13 +514,46 @@ Rectangle {
             }
         }
 
-        // The password: no box, just a line of light.
+        // The password: a plain frame whose edge lights up, with a blinking cursor from the start,
+        // so it's clear that you can just type.
         Item {
             id: campo
+            readonly property bool pronto: senha.activeFocus && !root.entrando
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 330 * root.u
+            y: 320 * root.u
             width: 300 * root.u
-            height: 44 * root.u
+            height: 46 * root.u
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.alpha(Cores.void_, campo.pronto ? 0.55 : 0.35)
+                border.width: Math.max(1, Math.round(root.u))
+                border.color: Qt.alpha(root.erro ? Cores.rubi : Cores.silver,
+                                       root.erro ? 0.9 : campo.pronto ? 0.55 : areaDaSenha.containsMouse ? 0.35 : 0.18)
+                Behavior on color { ColorAnimation { duration: 220 } }
+                Behavior on border.color { ColorAnimation { duration: 220 } }
+            }
+            // The whole glass takes the click, not only the line of text.
+            MouseArea {
+                id: areaDaSenha
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.IBeamCursor
+                onClicked: {
+                    senha.forceActiveFocus();
+                    descanso.restart();
+                }
+            }
+            // One clock for both cursors: the one beside the hint and the one after the dots.
+            Timer {
+                id: piscada
+                property bool aceso: true
+                interval: 550
+                repeat: true
+                running: campo.pronto && root.aberta
+                onRunningChanged: aceso = true
+                onTriggered: aceso = !aceso
+            }
 
             TextInput {
                 id: senha
@@ -544,9 +575,11 @@ Rectangle {
                 cursorDelegate: Rectangle {
                     width: Math.max(1, root.u)
                     color: Cores.celeste
-                    visible: senha.activeFocus && !root.entrando && senha.text !== ""
+                    visible: campo.pronto && piscada.aceso && senha.text !== ""
                 }
                 onTextEdited: {
+                    piscada.aceso = true;
+                    piscada.restart();
                     root.erro = false;
                     root.aviso = "";
                     descanso.restart();
@@ -563,31 +596,26 @@ Rectangle {
                     event.accepted = true;
                 }
             }
-            Letra {
+            Serifa {
+                id: dica
                 anchors.centerIn: parent
                 visible: senha.text === ""
-                opacity: 0.62
-                font.pixelSize: Math.round(16 * root.u)
-                font.letterSpacing: 0.6 * root.u
+                opacity: campo.pronto ? 0.5 : 0.7
+                font.pixelSize: Math.round(18 * root.u)
                 text: root.entrando ? "" : root.dizer.senha
             }
             Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                width: parent.width * entrada.chegada
-                height: Math.max(1, root.u)
-                readonly property color cor: root.erro ? Cores.rubi : Cores.celeste
-                opacity: senha.activeFocus ? 0.9 : 0.4
-                Behavior on opacity { NumberAnimation { duration: 250 } }
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: "transparent" }
-                    GradientStop { position: 0.5; color: root.erro ? Cores.rubi : Cores.celeste }
-                    GradientStop { position: 1; color: "transparent" }
-                }
+                anchors.right: dica.left
+                anchors.rightMargin: 4 * root.u
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.max(1, 1.5 * root.u)
+                height: 21 * root.u
+                color: Cores.celeste
+                visible: campo.pronto && piscada.aceso && senha.text === ""
             }
             Letra {
                 anchors.right: parent.right
+                anchors.rightMargin: 17 * root.u
                 anchors.verticalCenter: parent.verticalCenter
                 opacity: senha.text === "" || root.entrando ? 0 : ir.containsMouse ? 1 : 0.65
                 Behavior on opacity { NumberAnimation { duration: 200 } }
@@ -613,7 +641,6 @@ Rectangle {
 
     // ---------------------------------------------------------------- the footer
     Item {
-        id: rodape
         visible: root.principal
         enabled: root.aberta
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 44 * root.u }

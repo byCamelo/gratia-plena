@@ -16,15 +16,22 @@ wallpaper and a lock screen.
 - **Panel**: small, floating and centered. Grows as you open apps.
 - **App menu**: my own, with search, favorites and categories. The background is a page of an old
   Latin Bible, open at the Magnificat, so faint you may not notice it at first.
-- **Clock and calendar**: with a ring that shows which canonical hour you're in.
+- **Clock and calendar**: with a ring that shows which canonical hour you're in, the mysteries of the
+  rosary for the day, and the feasts of Our Lady in gold. Point at one to see its name.
 - **Mini player**: drops down from the top of the screen and works with anything that speaks
   MPRIS (Spotify, browsers, VLC...). No music, no player: it stays out of the way. The
-  progress is a rosary around the cover.
-- **Icons**: navy, cobalt and silver for the apps, thin white lines for the system.
+  cover is the whole player, like a painting in a dark room, and a light crosses it as the song
+  goes on. Pause, and the light goes out.
+- **Notifications**: the news comes by an angel. Your message on the dark side, and on the other the
+  clouds of the dome, with a light that moves while there's time to read. Plasma still does all the
+  work behind it. Right click shows its own version.
+- **Icons**: every app keeps its own logo, traced and painted in navy, cobalt and silver. Thin white
+  lines for the system.
 - **System Settings**: its own style, with soft corners, almost no borders and line icons all the
   way down the sidebar. It needs `plasma-union`, and only Settings uses it.
 - **Wallpaper**: Our Lady of Sorrows, in 4K. The haze drifts, the dust floats, and the tint
-  follows the time of day. Her face never moves, on purpose.
+  follows the time of day. Her face never moves, on purpose. When a window covers the screen,
+  everything stops and the computer rests.
 - **Gospel of the day**: a verse of it in the corner of the desktop, in your system's language
   (English, Portuguese, Spanish, French, German, or Latin for everyone else). The liturgical
   calendar is worked out on your machine, so it never goes online. The wallpaper's settings let you
@@ -33,6 +40,7 @@ wallpaper and a lock screen.
 - **Login screen** (optional): the same church. Start typing and a rosary lights up around your
   photo, one bead per letter.
 - **Terminal**: Konsole colors, a clean prompt with the git branch, and the same Bible behind it.
+  Greet her with `ave` and see what happens.
 - **Animations**: one KWin effect, so menus and windows all move the same way.
 
 | Login screen | Lock screen |
@@ -123,7 +131,7 @@ sudo reboot
 | `tema/` | the QML, JavaScript, shader and finished images |
 | `arte/` | the programs that made the images, in C and Python |
 | `testes/` | the tests, and there are quite a few |
-| `docs/` | design notes, in Portuguese |
+| `docs/` | the pictures on this page |
 
 Names in the code are in Portuguese, comments are in English. Yes, it's a bit of a mix.
 
@@ -148,7 +156,8 @@ python3 -m unittest discover -s testes -t .
 - The Bible pages were drawn with **Manufacturing Consent** (SIL Open Font License).
 - The Gospel verses come from the **Douay-Rheims**, **Reina-Valera 1909**, **Crampon**, **Menge**
   and the **Clementine Vulgate**, all in the public domain, and from **Bíblia Livre** (CC BY 3.0),
-  by way of [bible_databases](https://github.com/scrollmapper/bible_databases).
+  by way of [bible_databases](https://github.com/scrollmapper/bible_databases), with
+  the notes and loose quotes taken out.
 - The wallpaper photo was enlarged with the **Real-ESRGAN** model.
 - App logos belong to their owners. I only redrew them in blue.
 - I found the photos used for the wallpaper and the lock screen online and don't own them. If
