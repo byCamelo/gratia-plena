@@ -12,7 +12,7 @@ PERFIL = f"konsole/{NOME}.profile"
 PROMPT = "gratiaplena-terminal/prompt.sh"
 ORACOES = "gratiaplena-terminal/oracoes.png"
 # Needs the blur, or the text from the window behind gets mixed up with the terminal's.
-OPACIDADE = 0.82
+OPACIDADE = 0.88
 
 # The sixteen terminal colors: (normal, bright), by palette name.
 ANSI = [("noite", "prata_apagada"), ("rubi", "sel_rubi"), ("salvia", "sel_salvia"),

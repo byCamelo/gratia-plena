@@ -28,11 +28,10 @@ LARGURA, ALTURA = 2560, 1440
 DO_MENU = paleta.RAIZ / "tema" / "menu_apps" / "oracoes.png"
 # The size of Menu.qml plus the bleed. Works at any scale, since Qt enlarges the image.
 RECORTE = 720 + 2 * 8, 580 + 2 * 8
-# The same blackletter as the name on the login screen.
-FONTE = paleta.RAIZ / "tema" / "login" / "ManufacturingConsent.ttf"
+FONTE = Path(__file__).with_name("ManufacturingConsent.ttf")
 
-# How strong each thing is. Raise these and the terminal gets hard to read.
-TEXTO, OURO, RAMO = 0.062, 0.12, 0.085
+# How strong each thing is. It was almost twice this, and it got in the way of what you type.
+TEXTO, OURO, RAMO = 0.034, 0.066, 0.048
 
 # A page is exactly as wide as the crop: margin, column, gap, column, margin.
 PAGINA, MARGEM, VAO = RECORTE[0], 46, 34

@@ -135,8 +135,7 @@ python3 -m unittest discover -s testes -t .
 - The clock font, **Gratia Serif**, is built on your machine from **Cormorant Garamond**
   (SIL Open Font License), with lining figures.
 - The text font is **Inter** and the terminal uses **JetBrains Mono**.
-- The name on the login screen uses **Manufacturing Consent** (SIL Open Font License), which
-  comes with the theme.
+- The Bible pages were drawn with **Manufacturing Consent** (SIL Open Font License).
 - App logos belong to their owners. I only redrew them in blue.
 - I found the photos used for the wallpaper and the lock screen online and don't own them. If
   one of them is yours, tell me and I'll credit you or take it down.

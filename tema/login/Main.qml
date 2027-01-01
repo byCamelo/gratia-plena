@@ -269,9 +269,6 @@ Rectangle {
         textFormat: Text.PlainText
         font.family: "Inter Display"
     }
-    // The name, in the blackletter of old missals. It comes along in the theme's folder.
-    FontLoader { id: gotica; source: "ManufacturingConsent.ttf" }
-    readonly property string letraDoNome: gotica.status === FontLoader.Ready ? gotica.name : "Cormorant Garamond"
     component Serifa: Text {
         color: Cores.silver
         textFormat: Text.PlainText
@@ -424,7 +421,7 @@ Rectangle {
                     anchors.centerIn: parent
                     visible: foto.status !== Image.Ready
                     font.pixelSize: Math.round(92 * root.u)
-                    font.family: root.letraDoNome
+                    font.weight: Font.Light
                     font.italic: false
                     color: Cores.celeste
                     text: (root.digitaNome ? nomeDigitado.text : root.pessoa?.apelido ?? "").charAt(0).toUpperCase() || "✦"
@@ -471,12 +468,16 @@ Rectangle {
             id: nome
             visible: !root.digitaNome
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 250 * root.u
-            font.family: root.letraDoNome
+            y: 258 * root.u
+            // Thin capitals, far apart, like an inscription in stone.
             font.italic: false
+            font.weight: Font.Light
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: 9 * root.u
+            leftPadding: font.letterSpacing // the last letter also gets a space, this evens it out
             width: Math.min(implicitWidth, parent.width - 90 * root.u)
             elide: Text.ElideRight
-            font.pixelSize: Math.round(50 * root.u)
+            font.pixelSize: Math.round(33 * root.u)
             text: root.pessoa?.apelido ?? ""
         }
         TextInput {
@@ -489,7 +490,7 @@ Rectangle {
             clip: true
             color: Cores.silver
             selectionColor: Cores.imperial
-            font { family: root.letraDoNome; pixelSize: Math.round(46 * root.u) }
+            font { family: "Cormorant Garamond"; weight: Font.Light; pixelSize: Math.round(38 * root.u) }
             KeyNavigation.tab: senha
             onAccepted: senha.forceActiveFocus()
             Keys.onEscapePressed: root.fechar()

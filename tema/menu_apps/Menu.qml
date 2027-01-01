@@ -69,7 +69,7 @@ FocusScope {
         horizontalAlignment: Image.AlignRight
         verticalAlignment: Image.AlignBottom
         asynchronous: true
-        opacity: root.buscando ? 0.4 : 0.75
+        opacity: root.buscando ? 0.55 : 1
         Behavior on opacity { NumberAnimation { duration: 240 } }
         layer.enabled: true
         layer.effect: MultiEffect {

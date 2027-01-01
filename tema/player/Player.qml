@@ -36,11 +36,6 @@ Item {
     implicitWidth: 460
     implicitHeight: 92
 
-    FontLoader {
-        id: gotica
-        source: Qt.resolvedUrl("../images/ManufacturingConsent.ttf")
-    }
-
     function mudarVolume(quanto) {
         if (tocador?.canControl) {
             tocador.volume = Math.min(1, Math.max(0, tocador.volume + quanto));
@@ -129,8 +124,8 @@ Item {
                 Letreiro {
                     Layout.fillWidth: true
                     texto: root.tocador?.track ?? ""
-                    tamanho: 22
-                    familia: gotica.status === FontLoader.Ready ? gotica.name : "Cormorant Garamond"
+                    tamanho: 15
+                    peso: Font.DemiBold
                     andando: mouse.hovered
                 }
                 // Where the sound comes from. With more than one app playing, a click goes to the
@@ -262,7 +257,6 @@ Item {
         property string texto
         property int tamanho
         property int peso: Font.Normal
-        property string familia: "Inter Display"
         property bool andando: false
         readonly property bool sobra: escrito.implicitWidth > width + 0.5
         readonly property real volta: escrito.implicitWidth + 44
@@ -296,7 +290,6 @@ Item {
                     elide: Text.ElideNone
                     font.pixelSize: letreiro.tamanho
                     font.weight: letreiro.peso
-                    font.family: letreiro.familia
                 }
                 Linha {
                     text: letreiro.texto
