@@ -1,5 +1,5 @@
 .pragma library
-// Made by arte/liturgia/montar_versiculos.py. The Portuguese text is the Bíblia Livre
+// The verses for the wallpaper, by language. The Portuguese text is the Bíblia Livre
 // (CC BY 3.0); the others are in the public domain.
 var TEXTOS = {
 "pt": {

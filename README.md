@@ -123,8 +123,6 @@ sudo reboot
 | `paleta.json` | every color, in one place |
 | `gerar.py`, `gratia/` | the Python code that builds the theme and installs it |
 | `tema/` | the QML, JavaScript, shader and finished images |
-| `arte/` | the programs that made the images, in C and Python |
-| `testes/` | the tests, and there are quite a few |
 | `docs/` | the pictures on this page |
 
 Names in the code are in Portuguese, comments are in English. Yes, it's a bit of a mix.
@@ -133,12 +131,6 @@ To build without installing anything:
 
 ```bash
 python3 gerar.py
-```
-
-To run the tests (they never touch your real desktop):
-
-```bash
-python3 -m unittest discover -s testes -t .
 ```
 
 ## Credits

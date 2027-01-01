@@ -12,7 +12,6 @@ from pathlib import Path
 from gratia import paleta
 
 FONTE = paleta.RAIZ / "tema" / "liturgia"
-GOTICA = paleta.RAIZ / "arte" / "terminal"
 LIVROS = {"Mt": "Matthew", "Mk": "Mark", "Lk": "Luke", "Jn": "John"}
 FUSO = Path("/etc/localtime")
 PAISES = Path("/usr/share/zoneinfo/zone.tab")
@@ -25,7 +24,7 @@ def gerar(contents: Path) -> None:
     for nome in ("calendario.js", "versiculos.js"):
         shutil.copyfile(FONTE / nome, ui / nome)
     for nome in ("ManufacturingConsent.ttf", "ManufacturingConsent-OFL.txt"):
-        shutil.copyfile(GOTICA / nome, fontes / nome)
+        shutil.copyfile(FONTE / nome, fontes / nome)
     (ui / "leituras.js").write_text(
         ".pragma library\n// Made by gerar.py from tema/liturgia/evangelhos.txt.\n"
         f"var PAIS = {json.dumps(pais())};\n"

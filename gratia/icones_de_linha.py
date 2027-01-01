@@ -1,8 +1,7 @@
 """The system's white line icons: which drawing answers to which name.
 
-The drawings live in tema/icones_de_linha/desenhos.json, made by
-arte/icones/desenhar_icones_de_linha.py. Every name also works with "-symbolic" at the end,
-which is how Plasma usually asks for it.
+The drawings live in tema/icones_de_linha/desenhos.json. Every name also works with
+"-symbolic" at the end, which is how Plasma usually asks for it.
 """
 
 import json
