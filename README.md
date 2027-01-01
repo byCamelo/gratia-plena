@@ -27,8 +27,6 @@ wallpaper and a lock screen.
   work behind it. Right click shows its own version.
 - **Icons**: every app keeps its own logo, traced and painted in navy, cobalt and silver. Thin white
   lines for the system.
-- **System Settings**: its own style, with soft corners, almost no borders and line icons all the
-  way down the sidebar. It needs `plasma-union`, and only Settings uses it.
 - **Wallpaper**: Our Lady of Sorrows, in 4K. The haze drifts, the dust floats, and the tint
   follows the time of day. Her face never moves, on purpose. When a window covers the screen,
   everything stops and the computer rests.
@@ -50,10 +48,6 @@ wallpaper and a lock screen.
 | Terminal | Icons |
 | --- | --- |
 | ![Terminal](docs/images/terminal.jpg) | ![Icons](docs/images/icons.jpg) |
-
-| System Settings |
-| --- |
-| ![System Settings](docs/images/settings.jpg) |
 
 ## Installing
 
