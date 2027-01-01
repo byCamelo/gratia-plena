@@ -12,13 +12,13 @@ import shutil
 import sys
 from pathlib import Path
 
-from gratia import (esquema_de_cores, fonte_do_relogio, tema_global, icones, janelas, movimento, paleta, estilo_do_plasma,
-                    sistema, terminal, wallpaper, widgets)
+from gratia import (esquema_de_cores, estilo_do_plasma, estilo_dos_programas, fonte_do_relogio, icones,
+                    janelas, movimento, paleta, sistema, tema_global, terminal, wallpaper, widgets)
 
 PADRAO = paleta.RAIZ / "build"
 
 # Folders the generators fill up...
-PASTAS = [*sistema.PASTAS_DO_TEMA, sistema.FONTES, sistema.LANCADORES]
+PASTAS = [*sistema.PASTAS_DO_TEMA, sistema.FONTES, sistema.LANCADORES, sistema.ESTILO]
 # ...and what's ours inside them. Other themes use folders with the same names, so we
 # can't just nuke everything.
 NOSSOS = [
@@ -40,6 +40,7 @@ NOSSOS = [
     terminal.ORACOES,
     str(Path(tema_global.WALLPAPER).parent),
     f"{sistema.FONTES}/GratiaSerif-*",
+    f"{sistema.ESTILO}/styles/{estilo_dos_programas.ID}",
 ]
 
 
@@ -58,6 +59,7 @@ def main(argumentos: list[str]) -> None:
     terminal.gerar(tons, destino)
     icones.gerar(tons, destino)
     movimento.gerar(tons, destino)
+    estilo_dos_programas.gerar(destino)
     # The font goes last because it needs packages you may not have. If it fails, at least
     # everything else is already done.
     try:

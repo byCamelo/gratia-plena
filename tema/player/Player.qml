@@ -124,8 +124,9 @@ Item {
                 Letreiro {
                     Layout.fillWidth: true
                     texto: root.tocador?.track ?? ""
-                    tamanho: 15
+                    tamanho: 21
                     peso: Font.DemiBold
+                    familia: "Cormorant Garamond"
                     andando: mouse.hovered
                 }
                 // Where the sound comes from. With more than one app playing, a click goes to the
@@ -257,6 +258,7 @@ Item {
         property string texto
         property int tamanho
         property int peso: Font.Normal
+        property string familia: "Inter Display"
         property bool andando: false
         readonly property bool sobra: escrito.implicitWidth > width + 0.5
         readonly property real volta: escrito.implicitWidth + 44
@@ -290,6 +292,7 @@ Item {
                     elide: Text.ElideNone
                     font.pixelSize: letreiro.tamanho
                     font.weight: letreiro.peso
+                    font.family: letreiro.familia
                 }
                 Linha {
                     text: letreiro.texto

@@ -400,6 +400,8 @@ class TesteInstalar(ComCasa):
             ("kwinrc", "Plugins", "scaleEnabled"): "false",
             ("kwinrc", "Plugins", "squashEnabled"): "false",
             ("kwinrc", "Plugins", "maximizeEnabled"): "false",
+            ("systemsettingsrc", "KDE", "widgetStyle"): "Union",
+            ("systemsettingsrc", "KDE", "unionStyle"): "gratiaplena",
             ("kscreenlockerrc", "Greeter", "WallpaperPlugin"): "gratiaplena",
             ("kscreenlockerrc", "Greeter][LnF][General", "alwaysShowClock"): "false",
             ("kscreenlockerrc", "Greeter][Wallpaper][gratiaplena][General", "Relogio"):

@@ -1,0 +1,307 @@
+/* The idea: one surface, and things only stand out when they matter. Borders are almost
+   invisible, corners are soft, and blue is for what's selected or on. No fixed colors in here:
+   they all come from the color scheme. */
+
+/* ---------------------------------------------------------------- lists and sidebars */
+itemdelegate,
+checkdelegate,
+radiodelegate,
+switchdelegate,
+swipedelegate {
+    padding: 11px 12px 6px 12px;
+    inset: 4px 7px 0px 7px;
+    spacing: 11px;
+    border-radius: var(--corner-radius);
+
+    &:hovered {
+        border: none;
+        background-color: var(--vidro);
+    }
+    &:active-focus {
+        border: none;
+        background-color: var(--vidro-mouse);
+        outline: none;
+    }
+    &:pressed,
+    &:highlighted {
+        border: none;
+        background-color: var(--selecao);
+        color: var(--highlight-text-color);
+    }
+}
+
+itemviewitem {
+    &:hovered {
+        border: none;
+        background-color: var(--vidro);
+    }
+    &:active-focus {
+        border: none;
+        outline: none;
+    }
+    &:pressed,
+    &:highlighted {
+        border: none;
+        background-color: var(--selecao);
+        color: var(--highlight-text-color);
+    }
+}
+
+/* ---------------------------------------------------------------- buttons */
+button,
+toolbutton,
+combobox,
+roundbutton,
+delaybutton,
+toolbutton.raised {
+    width: 34px;
+    height: 34px;
+    padding: 10px;
+    spacing: 7px;
+    color: var(--window-text-color);
+    border: 1px solid var(--fio);
+    background-color: var(--vidro);
+    box-shadow: none;
+
+    &:hovered {
+        background-color: var(--vidro-mouse);
+        border-color: var(--fio-forte);
+    }
+    &:pressed {
+        background-color: var(--selecao);
+        border-color: var(--fio-forte);
+    }
+    &:checked {
+        background-color: var(--selecao);
+        border-color: var(--fio);
+    }
+    &:disabled {
+        background-color: modify-color(var(--window-text-color) set-alpha 0.025);
+        border-color: modify-color(var(--window-text-color) set-alpha 0.04);
+    }
+}
+
+toolbutton {
+    padding: 6px;
+}
+
+roundbutton {
+    border-radius: 17px;
+}
+
+toolbutton,
+button.flat,
+combobox.flat,
+roundbutton.flat {
+    border: none;
+    background: none;
+
+    &:hovered {
+        border: none;
+        background-color: var(--vidro-mouse);
+    }
+    &:visual-focus {
+        border: none;
+        outline: var(--focus-outline);
+    }
+    &:pressed {
+        border: none;
+        background-color: var(--selecao);
+    }
+}
+
+/* ---------------------------------------------------------------- text fields */
+textfield,
+textarea,
+spinbox,
+searchfield {
+    padding: 6px 11px;
+    border: 1px solid var(--fio);
+    background-color: modify-color(var(--window-text-color) set-alpha 0.04);
+
+    &:hovered {
+        border: 1px solid var(--fio-forte);
+    }
+    &:active-focus {
+        border: 1px solid modify-color(var(--foco) set-alpha 0.55);
+    }
+    &:visual-focus {
+        outline: none;
+    }
+}
+
+/* ---------------------------------------------------------------- what turns on and off */
+checkbox,
+checkdelegate,
+menuitem {
+    & > indicator {
+        border-radius: 5px;
+    }
+}
+
+checkbox,
+checkdelegate,
+radiobutton,
+radiodelegate,
+menuitem {
+    spacing: 9px;
+
+    & > indicator {
+        background-color: var(--vidro);
+        border: 1px solid modify-color(var(--window-text-color) set-alpha 0.22);
+    }
+    &:hovered > indicator {
+        border-color: modify-color(var(--window-text-color) set-alpha 0.4);
+    }
+    &:checked > indicator {
+        background-color: var(--ligado);
+        border-color: var(--ligado);
+    }
+}
+
+switch,
+switchdelegate {
+    & > indicator {
+        width: 38px;
+        height: 20px;
+        border-radius: 10px;
+        background-color: var(--vidro-mouse);
+        border: 1px solid var(--fio);
+
+        & > handle {
+            width: 14px;
+            height: 14px;
+            margin: 3px;
+            border: none;
+            border-radius: 7px;
+            background-color: modify-color(var(--window-text-color) set-alpha 0.7);
+        }
+    }
+    &:hovered > indicator {
+        border-color: var(--fio-forte);
+    }
+    &:checked > indicator {
+        background-color: var(--ligado);
+        border-color: var(--ligado);
+
+        & > handle {
+            background-color: var(--highlight-text-color);
+        }
+    }
+}
+
+/* ---------------------------------------------------------------- sliders and progress */
+slider,
+rangeslider {
+    border: none;
+    border-radius: 2px;
+    background-color: var(--vidro-mouse);
+
+    & > fill {
+        border: none;
+        border-radius: 2px;
+        background-color: var(--ligado);
+    }
+    & > handle {
+        width: 16px;
+        height: 16px;
+        border: none;
+        border-radius: 8px;
+        background-color: var(--window-text-color);
+    }
+    & > tickmark {
+        background-color: var(--fio-forte);
+
+        &.active {
+            background-color: modify-color(var(--ligado) set-alpha 0.5);
+        }
+    }
+    &.horizontal {
+        height: 4px;
+
+        & > tickmark {
+            width: 1px;
+            height: 5px;
+            margin-top: 4px;
+        }
+    }
+    &.vertical {
+        width: 4px;
+    }
+}
+
+progressbar {
+    border: none;
+    border-radius: 3px;
+    background-color: var(--vidro-mouse);
+
+    & > track,
+    & > chunk {
+        border: none;
+        border-radius: 3px;
+        background-color: var(--ligado);
+    }
+}
+
+/* A thin handle and nothing else: no track, no line on the side. */
+scrollbar {
+    width: 14px;
+    height: 14px;
+    padding: 4px;
+
+    &.horizontal {
+        border-top: none;
+    }
+    &.vertical {
+        border-left: none;
+    }
+    & > handle {
+        border: none;
+        border-radius: 3px;
+        background-color: modify-color(var(--window-text-color) set-alpha 0.16);
+
+        &:hovered,
+        &:pressed {
+            background-color: modify-color(var(--window-text-color) set-alpha 0.38);
+        }
+        &:disabled {
+            border: none;
+            background-color: transparent;
+        }
+    }
+    &.noninteractive > handle {
+        border: none;
+        background-color: modify-color(var(--window-text-color) set-alpha 0.12);
+    }
+}
+
+/* ---------------------------------------------------------------- pages and popups */
+toolbar {
+    height: 52px;
+
+    &.header {
+        border-bottom: 1px solid var(--fio);
+    }
+    &.footer {
+        border-top: 1px solid var(--fio);
+    }
+}
+
+toolseparator {
+    background-color: var(--fio);
+}
+
+heading.level-1 {
+    font-size: 145%;
+}
+
+card {
+    border: 1px solid var(--fio);
+    box-shadow: none;
+    background-color: var(--vidro);
+}
+
+inlinemessage {
+    border: 1px solid var(--fio);
+    background-color: modify-color(var(--highlight-color) set-alpha 0.28);
+}

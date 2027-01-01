@@ -1,19 +1,21 @@
 // Gives the Dolorosa the theme's colors. Just color, one line erased and the Fedora logo.
 // I tried adding light and a crown and it looked fake, so no made-up light.
 // Usage: tratar_foto photo.ppm blurred_photo.ppm figure.pgm fedora.pgm output.ppm
-// Called by gerar_dolorosa.sh, which prepares the inputs, all of them 1920x1080.
+// Called by gerar_dolorosa.sh, which prepares the inputs, all of them 3840x2160. The measures
+// below were taken on the 1920x1080 version, so they go through ESCALA.
 #include "../foto_comum.h"
 
-enum { LARGURA = 1920, ALTURA = 1080 };
-static const float DESLOCAMENTO = 100;    // shifts the scene right, so the veil leaves the center
-static const float FIM_DO_ESTICADO = 800; // up to here the haze on the left stretches to cover the gap
+enum { ESCALA = 2, LARGURA = 1920 * ESCALA, ALTURA = 1080 * ESCALA };
+static const float DESLOCAMENTO = 100 * ESCALA;    // shifts the scene right, so the veil leaves the center
+static const float FIM_DO_ESTICADO = 800 * ESCALA; // up to here the haze on the left stretches to cover the gap
 static const float OPACIDADE_DA_MARCA = .16f;
 
 // Wipes the bright line on the wall, above the veil, by joining the colors on both sides.
 static void apagar_risco(unsigned char *foto) {
-    enum { ESQUERDA = 1186, DIREITA = 1219, FIM = 176, MEDIA = 8 };
+    enum { ESQUERDA = 1186 * ESCALA, DIREITA = 1219 * ESCALA, FIM = 176 * ESCALA,
+           MEDIA = 8 * ESCALA };
     for (int y = 0; y < FIM; y++) {
-        float forca = 1 - suave(156, 174, y);
+        float forca = 1 - suave(156 * ESCALA, 174 * ESCALA, y);
         unsigned char *linha = foto + y * LARGURA * 3;
         for (int canal = 0; canal < 3; canal++) {
             float esquerda = 0, direita = 0;

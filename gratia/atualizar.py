@@ -31,7 +31,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from gratia import tema_global, icones, movimento, estilo_do_plasma, sistema
+from gratia import (estilo_do_plasma, estilo_dos_programas, icones, movimento, sistema,
+                    tema_global)
 from gratia.sistema import Esperar, Executar
 
 Chave = tuple[str, tuple[str, ...], str]  # file, groups, key
@@ -205,6 +206,11 @@ def planejar(casa: Path, registro: dict, novo: bool = False) -> Plano:
         valor = {chave: MOVIMENTO[chave]}
         if decidir(assunto, valor):
             plano.gravar |= valor
+
+    if estilo_dos_programas.disponivel():
+        estilo = _por_chave(estilo_dos_programas.CONFIG)
+        if decidir("Configurações do sistema", estilo):
+            plano.gravar |= estilo
 
     # Picking another lock screen image doesn't change the plugin, just its settings.
     fundo = {FUNDO_DO_BLOQUEIO: BLOQUEIO[FUNDO_DO_BLOQUEIO]}

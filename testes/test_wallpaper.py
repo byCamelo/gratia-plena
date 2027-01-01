@@ -66,12 +66,13 @@ class TestePacote(unittest.TestCase):
         self.assertEqual([g.get("name") for g in grupos], ["General"])
         self.assertEqual({e.get("name"): (e.get("type"), e.findtext(f"{KCFG}default"))
                           for e in grupos[0]},
-                         {"Relogio": ("Bool", "false"), "HoraFixa": ("Int", "-1")})
+                         {"Relogio": ("Bool", "false"), "HoraFixa": ("Int", "-1"),
+                          "Evangelho": ("Bool", "true"), "DiaFixo": ("String", "")})
 
     def test_so_usa_chaves_que_existem(self):
         usadas = {chave for texto in self.codigo().values()
                   for chave in re.findall(r"\bconfiguration\??\.(\w+)", texto)}
-        self.assertEqual(usadas, {"Relogio", "HoraFixa"})
+        self.assertEqual(usadas, {"Relogio", "HoraFixa", "Evangelho", "DiaFixo"})
 
     def test_imagens(self):
         imagens = self.pacote / "contents/images"
@@ -204,13 +205,15 @@ class TesteAoAbrir(unittest.TestCase):
                 self.assertEqual(self.vistas(configuracao), [{"relogio": True, "passo": passo}])
 
     def test_cada_lugar_com_a_sua_imagem(self):
-        """With a clock, the church; without one, the Dolorosa, which has no text at all and is
-        always moving. And it can change while it's open.
+        """With a clock, the church; without one, the Dolorosa, which is always moving and whose
+        only text is the Gospel, if you want it. And it can change while it's open.
         """
         igreja, dolorosa = {"relogio": True, "passo": False}, {"relogio": False, "passo": True}
-        com, sem = {"Relogio": True, "HoraFixa": 840}, {"Relogio": False, "HoraFixa": 840}
+        com = {"Relogio": True, "HoraFixa": 840, "Evangelho": False}
+        sem = {**com, "Relogio": False}
         self.assertEqual(self.vistas(com, sem, com), [igreja, dolorosa, igreja])
         self.assertEqual(self.vistas(sem, com), [dolorosa, igreja])
+        self.assertEqual(self.vistas({**sem, "Evangelho": True}), [{"relogio": True, "passo": True}])
 
     @unittest.skipUnless(shutil.which("qsb-qt6"), "AVISO: falta o qsb-qt6")
     def test_efeito_de_luz_compilado_do_fonte(self):

@@ -94,6 +94,18 @@ Item {
         }
     }
 
+    // The Gospel of the day, down in the left corner, where the photo is just dark wall.
+    Loader {
+        id: evangelho
+        active: root.configuration.Evangelho ?? true
+        source: "Evangelho.qml"
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.margins: 62 * quadro.escala
+        Binding { target: evangelho.item; property: "escala"; value: quadro.escala }
+        Binding { target: evangelho.item; property: "diaFixo"; value: root.configuration.DiaFixo ?? "" }
+    }
+
     // Everything moves so slowly that 12 frames per second is plenty, and the GPU barely works.
     Timer {
         interval: 83

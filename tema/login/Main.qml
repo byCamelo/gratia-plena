@@ -468,16 +468,16 @@ Rectangle {
             id: nome
             visible: !root.digitaNome
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 258 * root.u
-            // Thin capitals, far apart, like an inscription in stone.
+            y: 262 * root.u
+            // Thin capitals with some air between them, like an inscription in stone.
             font.italic: false
             font.weight: Font.Light
             font.capitalization: Font.AllUppercase
-            font.letterSpacing: 9 * root.u
+            font.letterSpacing: 3.2 * root.u
             leftPadding: font.letterSpacing // the last letter also gets a space, this evens it out
             width: Math.min(implicitWidth, parent.width - 90 * root.u)
             elide: Text.ElideRight
-            font.pixelSize: Math.round(33 * root.u)
+            font.pixelSize: Math.round(25 * root.u)
             text: root.pessoa?.apelido ?? ""
         }
         TextInput {
@@ -490,7 +490,7 @@ Rectangle {
             clip: true
             color: Cores.silver
             selectionColor: Cores.imperial
-            font { family: "Cormorant Garamond"; weight: Font.Light; pixelSize: Math.round(38 * root.u) }
+            font { family: "Cormorant Garamond"; weight: Font.Light; pixelSize: Math.round(30 * root.u) }
             KeyNavigation.tab: senha
             onAccepted: senha.forceActiveFocus()
             Keys.onEscapePressed: root.fechar()

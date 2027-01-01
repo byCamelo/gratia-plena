@@ -21,8 +21,14 @@ wallpaper and a lock screen.
   MPRIS (Spotify, browsers, VLC...). No music, no player: it stays out of the way. The
   progress is a rosary around the cover.
 - **Icons**: navy, cobalt and silver for the apps, thin white lines for the system.
-- **Wallpaper**: Our Lady of Sorrows. The haze drifts, the dust floats, and the tint follows
-  the time of day. Her face never moves, on purpose.
+- **System Settings**: its own style, with soft corners, almost no borders and line icons all the
+  way down the sidebar. It needs `plasma-union`, and only Settings uses it.
+- **Wallpaper**: Our Lady of Sorrows, in 4K. The haze drifts, the dust floats, and the tint
+  follows the time of day. Her face never moves, on purpose.
+- **Gospel of the day**: a verse of it in the corner of the desktop, in your system's language
+  (English, Portuguese, Spanish, French, German, or Latin for everyone else). The liturgical
+  calendar is worked out on your machine, so it never goes online. Don't want it? There's a checkbox
+  for it in the wallpaper's settings.
 - **Lock screen**: a baroque church, with the clock sitting inside the altar's arch.
 - **Login screen** (optional): the same church. Start typing and a rosary lights up around your
   photo, one bead per letter.
@@ -37,6 +43,10 @@ wallpaper and a lock screen.
 | --- | --- |
 | ![Terminal](docs/images/terminal.jpg) | ![Icons](docs/images/icons.jpg) |
 
+| System Settings |
+| --- |
+| ![System Settings](docs/images/settings.jpg) |
+
 ## Installing
 
 I built this for **Plasma 6.8 on Fedora 44, Wayland, 1920×1080**. It may work elsewhere, but
@@ -45,7 +55,7 @@ that's the only setup I've tested.
 You'll need these fonts and tools:
 
 ```bash
-sudo dnf install rsms-inter-fonts jetbrains-mono-fonts catharsis-cormorant-garamond-fonts python3-fonttools
+sudo dnf install rsms-inter-fonts jetbrains-mono-fonts catharsis-cormorant-garamond-fonts python3-fonttools plasma-union
 ```
 
 Then grab the code and run the installer:
@@ -136,6 +146,10 @@ python3 -m unittest discover -s testes -t .
   (SIL Open Font License), with lining figures.
 - The text font is **Inter** and the terminal uses **JetBrains Mono**.
 - The Bible pages were drawn with **Manufacturing Consent** (SIL Open Font License).
+- The Gospel verses come from the **Douay-Rheims**, **Reina-Valera 1909**, **Crampon**, **Menge**
+  and the **Clementine Vulgate**, all in the public domain, and from **Bíblia Livre** (CC BY 3.0),
+  by way of [bible_databases](https://github.com/scrollmapper/bible_databases).
+- The wallpaper photo was enlarged with the **Real-ESRGAN** model.
 - App logos belong to their owners. I only redrew them in blue.
 - I found the photos used for the wallpaper and the lock screen online and don't own them. If
   one of them is yours, tell me and I'll credit you or take it down.

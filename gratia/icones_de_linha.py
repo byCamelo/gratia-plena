@@ -92,6 +92,47 @@ APELIDOS = {
     "enviar": "document-send document-share",
 }
 
+# The sidebar of System Settings. Breeze draws these in every color there is.
+NAS_CONFIGURACOES = {
+    "ajustes": "preferences-desktop", "tecla": "preferences-desktop-keyboard-shortcut",
+    "teclado": "preferences-desktop-keyboard input-keyboard-virtual",
+    "rato": "preferences-desktop-mouse input-mouse", "touchpad": "preferences-desktop-touchpad input-touchpad",
+    "toque": "preferences-desktop-touchscreen input-touchscreen preferences-desktop-gestures-touch",
+    "bordas": "preferences-desktop-gestures-screenedges", "caneta": "preferences-desktop-tablet input-tablet",
+    "jogo": "preferences-desktop-gaming input-gaming", "som3": "preferences-desktop-sound",
+    "monitor": "preferences-desktop-display preferences-desktop-peripherals",
+    "acesso": "preferences-desktop-accessibility", "disco": "preferences-system-disks",
+    "impressora": "preferences-devices-printer", "camera": "camera-photo camera-web",
+    "raio": "preferences-desktop-thunderbolt",
+    "globo": "preferences-system-network preferences-system-network-connection "
+             "preferences-web-browser-shortcuts",
+    "nuvem-conta": "preferences-online-accounts", "tomada": "network-connect",
+    "ponte": "preferences-system-network-proxy", "remoto": "preferences-system-network-remote",
+    "imagem": "preferences-desktop-wallpaper", "pincel": "preferences-desktop-theme-global "
+    "preferences-desktop-theme", "cores": "preferences-desktop-color",
+    "janela": "preferences-desktop-theme-applications", "camadas": "preferences-desktop-plasma-theme",
+    "moldura": "preferences-desktop-theme-windowdecorations", "grade": "preferences-desktop-icons",
+    "ponteiro": "preferences-desktop-cursors", "letra": "preferences-desktop-font",
+    "letras": "preferences-desktop-font-installer", "movimento": "preferences-desktop-animations",
+    "brilhos": "preferences-desktop-effects", "abertura": "preferences-system-splash",
+    "dia-noite": "lighttable", "janelas": "preferences-system-windows",
+    "janela-certo": "preferences-system-windows-actions", "janela-x": "xorg",
+    "alternar": "preferences-system-tabbox", "areas": "preferences-desktop-virtual",
+    "atividades": "preferences-desktop-activities",
+    "lupa": "preferences-desktop-baloo preferences-desktop-search plasma-search krunner",
+    "sino": "preferences-desktop-notification-bell preferences-desktop-notification",
+    "preferidos": "preferences-desktop-default-applications",
+    "folha-vai": "preferences-desktop-filetype-association", "balao": "preferences-desktop-feedback",
+    "bandeira": "preferences-desktop-locale", "relogio": "preferences-system-time",
+    "pessoa": "preferences-desktop-user", "pessoas": "preferences-system-users",
+    "cadeado": "preferences-desktop-user-password", "escudo": "preferences-security",
+    "carteira": "kwalletmanager", "entrar": "preferences-system-login",
+    "pilha8c": "preferences-system-power-management", "engrenagem": "preferences-system-session-services",
+    "iniciar": "system-run", "pulso": "preferences-smart-status", "ortografia": "tools-check-spelling",
+    "cd": "media-optical-audio media-optical", "filme": "preferences-desktop-multimedia",
+    "info": "ktip", "codigo": "kdebugsettings",
+}
+
 # Only below 32 px. Above that, these names are the colorful folders.
 LUGARES = {
     "casa": "user-home", "monitor": "user-desktop", "lixeira": "user-trash user-trash-full",
@@ -133,7 +174,7 @@ def nomes(tabela: dict[str, str]) -> dict[str, str]:
             for nome in lista.split() for fim in ("", "-symbolic")}
 
 
-NOMES = nomes(APELIDOS) | nomes(_pilhas()) | nomes(_redes())
+NOMES = (nomes(APELIDOS) | nomes(NAS_CONFIGURACOES) | nomes(_pilhas()) | nomes(_redes()))
 NOMES_LUGARES = nomes(LUGARES)
 
 

@@ -14,5 +14,13 @@
       <label>Minutos desde a meia-noite em que a cena fica parada; -1 segue o relógio. Só para testes e prévias</label>
       <default>-1</default>
     </entry>
+    <entry name="Evangelho" type="Bool">
+      <label>Mostra um versículo do evangelho do dia no canto da área de trabalho</label>
+      <default>true</default>
+    </entry>
+    <entry name="DiaFixo" type="String">
+      <label>Dia do evangelho, como 2027-12-25; vazio segue o calendário. Só para testes e prévias</label>
+      <default></default>
+    </entry>
   </group>
 </kcfg>

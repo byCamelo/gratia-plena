@@ -72,7 +72,7 @@ class TesteBackup(unittest.TestCase):
         nomes = ("kdeglobals kdedefaults plasmarc plasmashellrc "
                  "plasma-org.kde.plasma.desktop-appletsrc kwinrc kcminputrc ksplashrc "
                  "kscreenlockerrc gtk-3.0 gtk-4.0 gtkrc gtkrc-2.0 "
-                 "xsettingsd Trolltech.conf auroraerc breezerc").split()
+                 "xsettingsd Trolltech.conf auroraerc breezerc systemsettingsrc").split()
         self.assertEqual(sistema.ARQUIVOS,
                          [f".config/{n}" for n in nomes] + [".gtkrc-2.0"])
 

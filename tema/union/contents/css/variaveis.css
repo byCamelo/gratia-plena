@@ -1,0 +1,21 @@
+/* Read before Breeze's own variables: in Union, the first value a variable gets is the one that
+   stays. */
+:root {
+    --corner-radius: 9px;
+    --scrollbar-size: 14px;
+    --large-element-size: 34px;
+
+    --fio: modify-color(custom-color("kcolorscheme", "active", "window", "foreground", "text") set-alpha 0.08);
+    --fio-forte: modify-color(custom-color("kcolorscheme", "active", "window", "foreground", "text") set-alpha 0.16);
+    --vidro: modify-color(custom-color("kcolorscheme", "active", "window", "foreground", "text") set-alpha 0.055);
+    --vidro-mouse: modify-color(custom-color("kcolorscheme", "active", "window", "foreground", "text") set-alpha 0.1);
+    --foco: custom-color("kcolorscheme", "active", "window", "decoration", "focus");
+    --selecao: modify-color(custom-color("kcolorscheme", "active", "selection", "background", "normal") set-alpha 0.62);
+    --ligado: mix(custom-color("kcolorscheme", "active", "selection", "background", "normal"), var(--foco), 0.28);
+
+    --window-border-color: var(--fio);
+    --header-border-color: var(--fio);
+    --view-border-color: var(--fio);
+    --card-border-color: var(--fio);
+    --focus-outline: 2px solid modify-color(var(--foco) set-alpha 0.4);
+}

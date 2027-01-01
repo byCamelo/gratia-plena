@@ -41,7 +41,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import TextIO
 
-from gratia import tema_global, icones, movimento, paleta, estilo_do_plasma, terminal
+from gratia import (estilo_do_plasma, estilo_dos_programas, icones, movimento, paleta, tema_global,
+                    terminal)
 
 ARQUIVOS: list[str] = [
     ".config/kdeglobals",
@@ -61,6 +62,7 @@ ARQUIVOS: list[str] = [
     ".config/Trolltech.conf",
     ".config/auroraerc",
     ".config/breezerc",
+    ".config/systemsettingsrc",
     ".gtkrc-2.0",
 ]
 
@@ -68,6 +70,8 @@ BUILD = paleta.RAIZ / "build"
 # What goes from build/ to ~/.local/share. barra.js gets executed, not copied.
 PASTAS_DO_TEMA = ["color-schemes", "plasma", "aurorae", "icons", "wallpapers", "kwin",
                   "konsole", "gratiaplena-terminal"]
+# Goes along with them when this computer has Union, and that's not always.
+ESTILO = "union"
 FONTES = "fonts"
 LANCADORES = "applications"  # only exists for people with the Snap version of Spotify
 
@@ -403,7 +407,7 @@ def _arquivos_do_tema(build: Path) -> list[str]:
         if not (build / nome).exists():
             raise BuildIncompleto(f"falta {build / nome}. Rode python3 gerar.py antes.")
     return sorted(caminho.relative_to(build).as_posix()
-                  for pasta in [*PASTAS_DO_TEMA, FONTES, LANCADORES]
+                  for pasta in [*PASTAS_DO_TEMA, FONTES, LANCADORES, ESTILO]
                   for caminho in (build / pasta).rglob("*") if caminho.is_file())
 
 
@@ -711,6 +715,7 @@ def _desfazer(casa: Path, executar: Executar, esperar: Esperar,
                 # in between, since it can't keep pointing to a package that's leaving.
                 sobras = _remover_tema(casa, antes_do_papel=lambda: _restaurar_so(
                     casa, _pasta_backup(casa), BLOQUEIO))
+                _soltar_estilo(casa, executar)
                 restaurar(casa)
                 diferentes = conferir(casa)
             finally:
@@ -739,6 +744,21 @@ def _desfazer(casa: Path, executar: Executar, esperar: Esperar,
         raise
     if aviso:
         raise BarraNaoVoltou(aviso)
+
+
+def _soltar_estilo(casa: Path, executar: Executar) -> None:
+    """Backups from before the Union style don't have systemsettingsrc, so restoring them won't
+    take our two lines out. Without this, Settings would keep asking for a style that's gone.
+    """
+    itens, *_ = _ler_backup(_pasta_backup(casa))
+    valores = _ler_registro(casa)["valores"]
+    for arquivo, grupos, chave, valor in estilo_dos_programas.CONFIG:
+        if (f".config/{arquivo}" not in itens
+                and valores.get(f"{arquivo} [{']['.join(grupos)}] {chave}") == valor):
+            _tentar(executar, ["kwriteconfig6", "--file", arquivo,
+                               *(p for g in grupos for p in ("--group", g)),
+                               "--key", chave, "--delete"],
+                    "as Configurações do sistema podem continuar pedindo o estilo do tema")
 
 
 def _marcar_incompleta(casa: Path) -> None:

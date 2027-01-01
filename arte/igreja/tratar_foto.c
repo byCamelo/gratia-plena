@@ -1,9 +1,9 @@
 // Gives the lock screen's church the theme's colors. Just color and tone, no made-up light.
 // Usage: tratar_foto photo.ppm blurred_photo.ppm output.ppm
-// Called by gerar_igreja.sh, which prepares the inputs, at 1920x1080.
+// Called by gerar_igreja.sh, which prepares the inputs, at 3840x2160.
 #include "../foto_comum.h"
 
-enum { LARGURA = 1920, ALTURA = 1080 };
+enum { LARGURA = 3840, ALTURA = 2160 };
 
 static Cor cor_em(const unsigned char *foto, int i) {
     return (Cor){ foto[i * 3] / 255.f, foto[i * 3 + 1] / 255.f, foto[i * 3 + 2] / 255.f };

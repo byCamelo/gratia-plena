@@ -99,3 +99,18 @@ Ficou para depois: se a leitura da configuração do git passar de 0,25 s, o pro
 - Terminal e menu: as orações em círculos viraram páginas de Bíblia em latim, abertas no Magnificat.
 - Player: o andamento é um terço em volta da capa. Uma versão com ramagem, moldura e botão dourados foi recusada como poluída. Continua aparecendo com a música pausada.
 - `preferred://filemanager` abre como Firefox no Plasma 6.8; os favoritos de fábrica usam o Dolphin.
+
+## A foto em 4K e o evangelho do dia (01/01/2027)
+
+- A foto original tem 1344x756. `arte/dolorosa/ampliar.c` a amplia com o modelo Real-ESRGAN (pesos baixados, biblioteca `ncnn` do Fedora) e 20% do original volta por cima, para o grão e os tons serem os da foto. Reduzida de volta, a diferença é de 1,6%. Ladrilhos de 160 px com 16 de sobra deixavam uma emenda na testa; com 256 e 48, sumiu.
+- O evangelho do dia é calculado no computador (`tema/liturgia/calendario.js`), sem rede. Comparado com as leituras publicadas para os EUA de 2025 a 2027: 839 de 858 dias idênticos, e as diferenças são feriados locais, opções de leitura ou dias trocados na fonte usada para comparar.
+- O país vem do fuso horário, porque algumas festas mudam de dia. No Brasil: Epifania, Ascensão, São Pedro e São Paulo, Assunção e Todos os Santos no domingo, Corpus Christi na quinta, e Aparecida, Guadalupe e Carmo.
+- Os textos são bíblias em domínio público (e a Bíblia Livre, CC BY), e não a tradução da missa, que tem direitos autorais.
+
+## Configurações do sistema, igreja em 4K e fontes (01/01/2027)
+
+- O estilo das Configurações é um tema CSS do Union (`tema/union`), que herda do Breeze. As variáveis entram antes das do Breeze (no Union, a primeira definição é a que vale) e as regras, depois. Vale só nas Configurações, por `systemsettingsrc`: cada programa do KDE lê o próprio arquivo antes do geral.
+- Ao desinstalar, backups antigos não têm esse arquivo, então as duas linhas são apagadas uma a uma.
+- 41 desenhos novos para a barra lateral, na mesma grade e no mesmo traço dos outros ícones de linha.
+- A igreja passou pela mesma ampliação da Dolorosa.
+- Título do player em Cormorant Garamond e nome no login menor e mais junto. No evangelho, a referência é Inter; o versículo continua gótico.

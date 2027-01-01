@@ -77,7 +77,6 @@ REPETIDOS = {
     "places/22": ["folder-git"],
     "places/22@2x": ["folder-git"],
     "places/64": ["folder-git"],
-    "preferences/22": ["preferences-system-users"],
 }
 
 

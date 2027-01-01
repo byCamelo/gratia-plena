@@ -6,7 +6,7 @@ import json
 import shutil
 from pathlib import Path
 
-from gratia import paleta, estilo_do_plasma
+from gratia import estilo_do_plasma, liturgia, paleta
 
 ID = estilo_do_plasma.ID
 FONTE = paleta.RAIZ / "tema" / "wallpaper"
@@ -19,14 +19,14 @@ DA_DOLOROSA = {"dolorosa.webp": "dolorosa.webp", "mapa.webp": "dolorosa-mapa.web
                "luz.frag.qsb": "dolorosa-luz.frag.qsb"}
 
 # What the QML needs from the palette.
-CORES = ("void", "silver")
+CORES = ("void", "silver", "ouro")
 
 METADATA = {
     "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
         "Id": ID,
         "Name": "Gratia Plena",
-        "Description": "A Dolorosa na área de trabalho e uma igreja no bloqueio, no tom de cada hora",
+        "Description": "A Dolorosa na área de trabalho, com o evangelho do dia, e uma igreja no bloqueio, no tom de cada hora",
         "Icon": "preferences-desktop-wallpaper",
         "Version": estilo_do_plasma.VERSAO,
     },
@@ -42,6 +42,7 @@ def gerar(tons: dict, destino: Path) -> Path:
     for arquivo, nome in DA_DOLOROSA.items():
         shutil.copyfile(DOLOROSA / arquivo, contents / "images" / nome)
     shutil.copyfile(IGREJA, contents / "images" / IGREJA.name)
+    liturgia.gerar(contents)
     (contents / "ui" / "cores.js").write_text(
         paleta.em_javascript(tons, CORES), encoding="utf-8")
     (pacote / "metadata.json").write_text(

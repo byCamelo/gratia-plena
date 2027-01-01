@@ -130,6 +130,8 @@ class TesteAtualizar(ComEntrega1):
                    "1.25"),
             gravou("kwinrc", "--group", "Effect-slidingpopups", "--key", "SlideInTime",
                    "260"),
+            gravou("systemsettingsrc", "--group", "KDE", "--key", "widgetStyle", "Union"),
+            gravou("systemsettingsrc", "--group", "KDE", "--key", "unionStyle", "gratiaplena"),
             gravou("kscreenlockerrc", "--group", "Greeter", "--key", "WallpaperPlugin",
                    "gratiaplena"),
             gravou("kscreenlockerrc", "--group", "Greeter", "--group", "Wallpaper",
@@ -170,6 +172,8 @@ class TesteAtualizar(ComEntrega1):
             "kwinrc [Plugins] gratiaplena_movimentoEnabled": "true",
             **{f"kwinrc [Plugins] {nome}Enabled": "false"
                for nome in movimento.SUBSTITUIDOS},
+            "systemsettingsrc [KDE] widgetStyle": "Union",
+            "systemsettingsrc [KDE] unionStyle": "gratiaplena",
             "kscreenlockerrc [Greeter] WallpaperPlugin": "gratiaplena",
             "kscreenlockerrc [Greeter][LnF][General] alwaysShowClock": "false",
             "kscreenlockerrc [Greeter][Wallpaper][gratiaplena][General] Relogio": "true",
