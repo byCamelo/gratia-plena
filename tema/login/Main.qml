@@ -471,12 +471,13 @@ Rectangle {
             y: 260 * root.u
             font.italic: false
             font.weight: Font.Medium
-            font.capitalization: Font.SmallCaps
             font.letterSpacing: 1.1 * root.u
             width: Math.min(implicitWidth, parent.width - 90 * root.u)
             elide: Text.ElideRight
-            font.pixelSize: Math.round(23 * root.u)
-            text: root.pessoa?.apelido ?? ""
+            font.pixelSize: Math.round(25 * root.u)
+            // All lowercase, and not small caps: on a scaled screen Qt draws those wrong, with the
+            // capital smaller than the rest.
+            text: (root.pessoa?.apelido ?? "").toLowerCase()
         }
         TextInput {
             id: nomeDigitado

@@ -24,10 +24,15 @@ Item {
         return l in Versiculos.TEXTOS ? l : "la"; // the Church's own, for everyone else
     }
 
-    // "Matthew 5:1-12" in English, "Mt 5,1-12" everywhere else
-    readonly property var siglas: ({
-        pt: { Mk: "Mc", Lk: "Lc", Jn: "Jo" }, es: { Mk: "Mc", Lk: "Lc" }, fr: { Mk: "Mc", Lk: "Lc" },
-        de: { Jn: "Joh" }, la: { Mk: "Mc", Lk: "Lc", Jn: "Io" }
+    // "St. Matthew 5:1-12" in English, "São Mateus 5,1-12" and so on everywhere else
+    readonly property var evangelistas: ({
+        pt: { Mt: "São Mateus", Mk: "São Marcos", Lk: "São Lucas", Jn: "São João" },
+        en: { Mt: "St. Matthew", Mk: "St. Mark", Lk: "St. Luke", Jn: "St. John" },
+        es: { Mt: "San Mateo", Mk: "San Marcos", Lk: "San Lucas", Jn: "San Juan" },
+        fr: { Mt: "Saint Matthieu", Mk: "Saint Marc", Lk: "Saint Luc", Jn: "Saint Jean" },
+        de: { Mt: "St. Matthäus", Mk: "St. Markus", Lk: "St. Lukas", Jn: "St. Johannes" },
+        la: { Mt: "Sanctus Matthæus", Mk: "Sanctus Marcus", Lk: "Sanctus Lucas", Jn: "Sanctus Joannes" },
+        ru: { Mt: "Святой Матфей", Mk: "Святой Марк", Lk: "Святой Лука", Jn: "Святой Иоанн" }
     })
 
     function conferir() {
@@ -40,8 +45,8 @@ Item {
         const [livro, trecho, verso] = Leituras.LEITURAS[e.chave][e.posicao];
         dia = hoje.join("-");
         versiculo = Versiculos.TEXTOS[lingua][livro + " " + verso];
-        referencia = lingua === "en" ? Leituras.LIVROS[livro] + " " + trecho
-            : (siglas[lingua][livro] ?? livro) + " " + trecho.replace(/,/g, ".").replace(/:/g, ",");
+        referencia = evangelistas[lingua][livro] + " "
+            + (lingua === "en" || lingua === "ru" ? trecho : trecho.replace(/,/g, ".").replace(/:/g, ","));
     }
 
     implicitWidth: 560 * escala
@@ -68,7 +73,9 @@ Item {
     component Letra: Text {
         color: Cores.ouro
         textFormat: Text.PlainText
-        font.family: gotica.status === FontLoader.Ready ? gotica.name : "Cormorant Garamond"
+        // The blackletter has no Cyrillic, and Cormorant does.
+        font.family: gotica.status === FontLoader.Ready && root.lingua !== "ru" ? gotica.name : "Cormorant Garamond"
+        font.weight: root.lingua === "ru" ? Font.DemiBold : Font.Normal
     }
 
     Letra {

@@ -33,13 +33,13 @@ wallpaper and a lock screen.
   follows the time of day. Her face never moves, on purpose. When a window covers the screen,
   everything stops and the computer rests.
 - **Gospel of the day**: a verse of it in the corner of the desktop, in your system's language
-  (English, Portuguese, Spanish, French, German, or Latin for everyone else). The liturgical
+  (English, Portuguese, Spanish, French, German, Russian, or Latin for everyone else). The liturgical
   calendar is worked out on your machine, so it never goes online. The wallpaper's settings let you
   pick another language just for the verse, or turn it off.
 - **Lock screen**: a baroque church, with the clock sitting inside the altar's arch.
 - **Login screen** (optional): the same church. Start typing and a rosary lights up around your
   photo, one bead per letter.
-- **Terminal**: Konsole colors, a clean prompt with the git branch, and the same Bible behind it.
+- **Terminal**: Konsole colors, a clean prompt, and the same Bible behind it.
   Greet her with `ave` and see what happens.
 - **Animations**: one KWin effect, so menus and windows all move the same way.
 
@@ -154,8 +154,8 @@ python3 -m unittest discover -s testes -t .
   (SIL Open Font License), with lining figures.
 - The text font is **Inter** and the terminal uses **JetBrains Mono**.
 - The Bible pages were drawn with **Manufacturing Consent** (SIL Open Font License).
-- The Gospel verses come from the **Douay-Rheims**, **Reina-Valera 1909**, **Crampon**, **Menge**
-  and the **Clementine Vulgate**, all in the public domain, and from **Bíblia Livre** (CC BY 3.0),
+- The Gospel verses come from the **Douay-Rheims**, **Reina-Valera 1909**, **Crampon**, **Menge**,
+  the Russian **Synodal** and the **Clementine Vulgate**, all in the public domain, and from **Bíblia Livre** (CC BY 3.0),
   by way of [bible_databases](https://github.com/scrollmapper/bible_databases), with
   the notes and loose quotes taken out.
 - The wallpaper photo was enlarged with the **Real-ESRGAN** model.

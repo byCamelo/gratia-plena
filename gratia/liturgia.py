@@ -28,7 +28,7 @@ def gerar(contents: Path) -> None:
         shutil.copyfile(GOTICA / nome, fontes / nome)
     (ui / "leituras.js").write_text(
         ".pragma library\n// Made by gerar.py from tema/liturgia/evangelhos.txt.\n"
-        f"var PAIS = {json.dumps(pais())};\nvar LIVROS = {json.dumps(LIVROS)};\n"
+        f"var PAIS = {json.dumps(pais())};\n"
         "// [book, reading, verse]\n"
         f"var LEITURAS = {json.dumps(leituras(), indent=0)};\n", encoding="utf-8")
 

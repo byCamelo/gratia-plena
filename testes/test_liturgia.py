@@ -88,7 +88,7 @@ class TesteVersiculos(unittest.TestCase):
     def test_todos_em_todas_as_linguas(self):
         texto = (FONTE / "versiculos.js").read_text(encoding="utf-8")
         linguas = json.loads("{" + texto.split("var TEXTOS = {", 1)[1].rsplit("};", 1)[0] + "}")
-        self.assertEqual(set(linguas), {"pt", "en", "es", "fr", "de", "la"})
+        self.assertEqual(set(linguas), {"pt", "en", "es", "fr", "de", "la", "ru"})
         pedidos = {f"{livro} {verso}" for lista in liturgia.leituras().values()
                    for livro, _, verso in lista}
         for lingua, versos in linguas.items():

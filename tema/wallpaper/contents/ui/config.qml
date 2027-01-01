@@ -28,7 +28,8 @@ Kirigami.FormLayout {
             { lingua: "", nome: root.pt ? "A mesma do sistema" : "Same as the system" },
             { lingua: "pt", nome: "Português" }, { lingua: "en", nome: "English" },
             { lingua: "es", nome: "Español" }, { lingua: "fr", nome: "Français" },
-            { lingua: "de", nome: "Deutsch" }, { lingua: "la", nome: "Latina" }
+            { lingua: "de", nome: "Deutsch" }, { lingua: "la", nome: "Latina" },
+            { lingua: "ru", nome: "Русский" }
         ]
         currentIndex: Math.max(0, model.findIndex(l => l.lingua === root.cfg_LinguaDoEvangelho))
         onActivated: root.cfg_LinguaDoEvangelho = currentValue

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Collects the verses of tema/liturgia/evangelhos.txt in six languages.
+"""Collects the verses of tema/liturgia/evangelhos.txt in seven languages.
 
 Usage: python3 arte/liturgia/montar_versiculos.py FOLDER
 
 FOLDER has these files from github.com/scrollmapper/bible_databases (formats/json):
-PorBLivre, DRC, SpaRV, FreCrampon, GerMenge and VulgClementine. All of them are in the public
+PorBLivre, DRC, SpaRV, FreCrampon, GerMenge, VulgClementine and RusSynodal. All of them are in the public
 domain, except Bíblia Livre, which is CC BY 3.0. The result goes to tema/liturgia/versiculos.js.
 """
 
@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from gratia.liturgia import FONTE, LIVROS, leituras  # noqa: E402
 
 BIBLIAS = {"pt": "PorBLivre", "en": "DRC", "es": "SpaRV", "fr": "FreCrampon", "de": "GerMenge",
-           "la": "VulgClementine"}
+           "la": "VulgClementine", "ru": "RusSynodal"}
 MAXIMO = 150  # letters that fit in the corner of the wallpaper
 # Spelling from 1909 and one typo in the source.
 ACERTOS = [(r"(?<=\s)á(?=\s)", "a", "es"), (r"(?<=\s)ó(?=\s)", "o", "es"), (r"\bfué\b", "fue", "es"),
@@ -45,8 +45,8 @@ FALA = re.compile(
     r"|dijo|díjoles?|dícele|dice|díceles|respondió|diciendo|diciéndoles?"
     r"|dit|répondit|disant|dirent|demanda"
     r"|sagte|antwortete|sprach|rief|fragte"
-    r"|dixit|ait|dicens|dicit|respondit|dicebat|dicentes|dixerunt|inquit)\b[^:,.!?»«“„]{0,40}[:,]\s*"
-    r"[«“„\"‘']?\s*(?=[A-ZÀ-ÝÆ¿¡])")
+    r"|сказал[аи]?|говор(?:ит|ил|ят|я)|отвеча(?:л|ет)|спросил|dixit|ait|dicens|dicit|respondit|dicebat|dicentes|dixerunt|inquit)\b[^:,.!?»«“„]{0,40}[:,]\s*"
+    r"[«“„\"‘']?\s*(?=[A-ZÀ-ÝÆА-ЯЁ¿¡])")
 
 
 def na_vulgata(livro: str, capitulo: int, verso: int, lingua: str) -> tuple[int, int]:

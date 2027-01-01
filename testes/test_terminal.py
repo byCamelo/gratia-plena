@@ -2,9 +2,7 @@
 
 import json
 import lzma
-import os
 import re
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -170,98 +168,10 @@ class TesteTerminal(unittest.TestCase):
         return [re.sub(r"\x1b\[[0-9;]*m|[\x01\x02]", "", p).strip("\n")
                 for p in re.findall(r"<<(.*?)>>", fim.stdout, re.S)]
 
-    def repositorio(self, *config):
-        """A repo with one changed file and the requested config."""
-        repo = self.casa / "r"
-        git = ["git", "-C", str(repo), "-c", "user.name=x", "-c", "user.email=x@x"]
-        subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True)
-        (repo / "a").write_text("1")
-        subprocess.run([*git, "add", "."], check=True)
-        subprocess.run([*git, "commit", "-qm", "um"], check=True)
-        (repo / "a").write_text("2")
-        with (repo / ".git/config").open("a") as arquivo:
-            arquivo.write("".join(config))
-        return repo
-
     def test_prompt(self):
         certo, errado = self.bash_i("true", "(exit 3)")
         self.assertRegex(certo, r"^\S+@\S+  ~\n✦ $")
         self.assertRegex(errado, r"^\S+@\S+  ~  ✕ 3\n✦ $")
-
-    def test_prompt_no_git(self):
-        prompt, = self.bash_i("true", pasta=self.repositorio())
-        self.assertRegex(prompt, "^\\S+@\\S+  ~/r  \ue0a0 main ●1\n✦ $")
-
-    def test_configuracao_do_repositorio_nao_roda_nada(self):
-        """Entering a folder can't execute whatever its .git/config says."""
-        armadilha = self.casa / "armadilha"
-        armadilha.write_text(f"#!/bin/sh\necho $0 $* >> {self.casa}/invadiu\n")
-        armadilha.chmod(0o755)
-        ganchos = self.casa / "ganchos"
-        ganchos.mkdir()
-        (ganchos / "post-index-change").symlink_to(armadilha)
-        incluido = self.casa / "incluido"
-        incluido.write_text(f'[filter "x"]\n\tclean = {armadilha}\n')
-        casos = {
-            "fsmonitor": f"[core]\n\tfsmonitor = {armadilha}\n",
-            "ganchos": f"[core]\n\thooksPath = {ganchos}\n",
-            "clean": f'[filter "x"]\n\tclean = {armadilha}\n',
-            "process": f'[filter "x"]\n\tprocess = {armadilha}\n\trequired = true\n',
-            "incluído": f"[include]\n\tpath = {incluido}\n",
-        }
-        for nome, config in casos.items():
-            with self.subTest(nome):
-                shutil.rmtree(self.casa / "r", ignore_errors=True)
-                (self.casa / "invadiu").unlink(missing_ok=True)
-                repo = self.repositorio(config)
-                (repo / ".git/info/attributes").write_text("* filter=x\n")
-                # same size, other date: git has to read the contents
-                (repo / "a").write_text("1")
-                os.utime(repo / "a", (1, 1))
-                prompt, = self.bash_i("true", pasta=repo)
-                self.assertIn("\ue0a0 main", prompt)
-                self.assertFalse((self.casa / "invadiu").exists())
-
-    def test_objeto_que_falta_nao_e_buscado(self):
-        """In a partial clone, git would fetch by itself, with the command the remote gives."""
-        armadilha = self.casa / "armadilha"
-        armadilha.write_text(f"#!/bin/sh\ntouch {self.casa}/invadiu\n")
-        armadilha.chmod(0o755)
-        repo = self.repositorio(
-            "[extensions]\n\tpartialClone = origin\n",
-            f'[remote "origin"]\n\turl = {self.casa}/r\n\tpromisor = true\n'
-            f"\tuploadpack = {armadilha}\n")
-        arvore = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD^{tree}"],
-                                capture_output=True, text=True, check=True).stdout.strip()
-        (repo / ".git/objects" / arvore[:2] / arvore[2:]).unlink()
-        prompt, = self.bash_i("true", pasta=repo)
-        self.assertIn("\ue0a0 main", prompt)
-        self.assertFalse((self.casa / "invadiu").exists())
-
-    def test_submodulo_nao_roda_nada(self):
-        repo = self.repositorio()
-        dentro = repo / "sub"
-        shutil.copytree(repo, self.casa / "copia")
-        shutil.move(self.casa / "copia", dentro)
-        git = ["git", "-C", str(repo), "-c", "user.name=x", "-c", "user.email=x@x"]
-        subprocess.run([*git, "add", "sub"], check=True, stderr=subprocess.DEVNULL)
-        subprocess.run([*git, "commit", "-qm", "sub"], check=True)
-        with (dentro / ".git/config").open("a") as config:
-            config.write(f'[filter "x"]\n\tclean = touch {self.casa}/invadiu; cat\n')
-        (dentro / ".git/info/attributes").write_text("* filter=x\n")
-        (dentro / "a").write_text("1")
-        os.utime(dentro / "a", (1, 1))
-        prompt, = self.bash_i("true", pasta=repo)
-        self.assertIn("\ue0a0 main", prompt)
-        self.assertFalse((self.casa / "invadiu").exists())
-
-    def test_ramo_malicioso_nao_e_executado(self):
-        repo = self.casa / "r"
-        subprocess.run(["git", "init", "-q", "-b", "a$(touch${IFS}invadiu)`id`", str(repo)],
-                       check=True)
-        prompt, = self.bash_i("true", pasta=repo)
-        self.assertIn("a$(touch${IFS}invadiu)`id`", prompt)
-        self.assertFalse((repo / "invadiu").exists())
 
     def test_venv_malicioso_nao_e_executado(self):
         venv = self.casa / "v$(touch${IFS}invadiu)`id`"
@@ -271,20 +181,19 @@ class TesteTerminal(unittest.TestCase):
 
     def test_modos_estritos_do_bash(self):
         """With set -u or set -e, the prompt stays whole and the terminal doesn't close."""
-        for onde, git in ((None, ""), (self.repositorio(), "  \ue0a0 main ●1")):
-            for modo in ("set -u", "set -e", "set -eu"):
-                with self.subTest(modo=modo, git=bool(git)):
-                    # bash prints PS0 and PS1 by itself; the script only reads the state.
-                    fim = self.rodar_bash(
-                        f"{modo}\n. {self.casa / terminal.PROMPT}\n"
-                        "false && true\n"
-                        "printf '<%s>' \"$?\" \"$_gp_mostra_marcas\" vivo\n"
-                        "printf '<<%s>>' \"${PS1@P}\"\n", onde)
-                    self.assertNotIn("unbound", fim.stderr)
-                    self.assertIn("<1><" + (" ●1" if git else "") + "><vivo>", fim.stdout)
-                    prompt = re.sub(r"\x1b\[[0-9;]*m|[\x01\x02]", "",
-                                    re.search(r"<<(.*?)>>", fim.stdout, re.S)[1])
-                    self.assertRegex(prompt, "^\\n\\S+@\\S+  ~\\S*" + git + "\\n✦ $")
+        for modo in ("set -u", "set -e", "set -eu"):
+            with self.subTest(modo=modo):
+                # bash prints PS0 and PS1 by itself; the script only reads the state.
+                fim = self.rodar_bash(
+                    f"{modo}\n. {self.casa / terminal.PROMPT}\n"
+                    "false && true\n"
+                    "printf '<%s>' \"$?\" vivo\n"
+                    "printf '<<%s>>' \"${PS1@P}\"\n")
+                self.assertNotIn("unbound", fim.stderr)
+                self.assertIn("<1><vivo>", fim.stdout)
+                prompt = re.sub(r"\x1b\[[0-9;]*m|[\x01\x02]", "",
+                                re.search(r"<<(.*?)>>", fim.stdout, re.S)[1])
+                self.assertRegex(prompt, "^\n\\S+@\\S+  ~\n✦ $")
 
     def ave(self, colunas=80, qual="", **ambiente):
         fim = self.rodar_bash(f"COLUMNS={colunas}; echo '<<'; ave {qual}; echo '>>'\n", **ambiente)
@@ -298,7 +207,7 @@ class TesteTerminal(unittest.TestCase):
 
     def test_biblia_inteira(self):
         biblias = self.biblias()
-        self.assertEqual(set(biblias), {"pt", "en", "es", "fr", "de", "la"})
+        self.assertEqual(set(biblias), {"pt", "en", "es", "fr", "de", "la", "ru"})
         for lingua, versos in biblias.items():
             with self.subTest(lingua=lingua):
                 livros = {re.sub(r" \d+[:,]\d+$", "", onde) for onde in versos}
@@ -307,8 +216,8 @@ class TesteTerminal(unittest.TestCase):
                 self.assertGreater(len(versos), 31000)
                 for onde, texto in versos.items():
                     self.assertRegex(texto, r"^[^\[\]{}<>*#\"«»\t]{5,530}$", onde)
-        self.assertEqual(biblias["la"]["Lucas 1,28"][:12], "Et ingressus")
-        self.assertIn("full of grace", biblias["en"]["Luke 1:28"])
+        self.assertEqual(biblias["la"]["Sanctus Lucas 1,28"][:12], "Et ingressus")
+        self.assertIn("full of grace", biblias["en"]["St. Luke 1:28"])
         self.assertEqual(biblias["es"]["Génesis 1,1"], "En el principio crió Dios los cielos y la tierra.")
 
     def test_ave(self):
