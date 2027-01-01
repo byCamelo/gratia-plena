@@ -16,7 +16,7 @@ APELIDOS = {
     "spotify": ["com.spotify.Client", "spotify", "spotify-client",
                 "rocks.spotifast.Spotifast"],
     "discord": ["discord", "com.discordapp.Discord"],
-    "dolphin": ["org.kde.dolphin", "system-file-manager"],
+    "arquivos": ["org.kde.dolphin", "system-file-manager"],
     "terminal": ["utilities-terminal", "org.kde.konsole", "org.gnome.Ptyxis"],
     "steam": ["steam"],
     "obs": ["com.obsproject.Studio"],
@@ -158,11 +158,7 @@ class TesteIcones(unittest.TestCase):
 
     def test_pastas_e_lixeira(self):
         pasta = self.lugar("folder").read_bytes()
-        # Dolphin is the same folder, just without the star
-        lisa, comum = (list(ET.parse(a).getroot()) for a in
-                       (self.app("org.kde.dolphin"), self.lugar("folder")))
-        self.assertEqual(*([ET.tostring(e).strip() for e in formas]
-                           for formas in (lisa[1:], comum[1:-1])))
+        self.assertEqual(pasta, self.app("org.kde.dolphin").read_bytes())
         self.assertEqual(pasta, self.lugar("user-home").read_bytes())
         # the name Dolphin asks for on a regular folder
         self.assertEqual(pasta, self.lugar("inode-directory").read_bytes())
@@ -180,7 +176,6 @@ class TesteIcones(unittest.TestCase):
         pasta = ET.parse(self.lugar("folder")).getroot()
         formas = [ET.tostring(e).strip() for e in pasta if e.tag != f"{SVG}defs"]
         vistos = set()
-        formas = formas[:-1]  # the regular folder has the star where the symbol goes
         for nomes in COM_SIMBOLO:
             for nome in nomes:
                 with self.subTest(nome=nome):

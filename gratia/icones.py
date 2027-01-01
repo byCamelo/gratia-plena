@@ -117,7 +117,7 @@ APPS = {
     "spotify": ["com.spotify.Client", "spotify", "spotify-client",
                 "rocks.spotifast.Spotifast"],
     "discord": ["discord", "com.discordapp.Discord"],
-    "dolphin": ["org.kde.dolphin", "system-file-manager"],
+    "arquivos": ["org.kde.dolphin", "system-file-manager"],
     "terminal": ["utilities-terminal", "org.kde.konsole", "org.gnome.Ptyxis"],
     "steam": ["steam"],
     "obs": ["com.obsproject.Studio"],

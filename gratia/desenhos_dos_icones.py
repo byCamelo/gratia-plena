@@ -146,8 +146,7 @@ def desenhos(cor: dict) -> dict[str, str]:
         "discord": f'<path d="{DISCORD}" fill="url(#lilas)"/>'
                    f'<ellipse cx="32.500" cy="50" rx="8.400" ry="9.400" {escuro}/>'
                    f'<ellipse cx="63.500" cy="50" rx="8.400" ry="9.400" {escuro}/>',
-        "dolphin": PASTA,  # plain folder, no star. It was one star too many
-        "arquivos": PASTA + _brilho(48, 59, 14, 18),
+        "arquivos": PASTA,  # plain, no star. It was one star too many
         "terminal":
             '<rect x="5" y="12" width="86" height="72" rx="9" fill="url(#tela)"/>'
             '<path d="M5 28v-7a9 9 0 0 1 9-9h68a9 9 0 0 1 9 9v7z" fill="url(#corpo)"/>'
@@ -183,7 +182,8 @@ def desenhos(cor: dict) -> dict[str, str]:
         "ajustes":
             f'<path fill-rule="evenodd" d="{_engrenagem(8, 37.5, 6)}{_furo(48, 48, 22)}" '
             'fill="url(#corpo)"/>'
-            f'<path d="{_engrenagem(8, 36.5, 6)}" {ARO}/>' + _brilho(48, 48, 13, 15),
+            f'<path d="{_engrenagem(8, 36.5, 6)}" {ARO}/>'
+            f'<circle cx="48" cy="48" r="20.800" {ARO}/>',
         "loja":
             '<path d="M31 36V25a17 17 0 0 1 34 0v11" fill="none" stroke="url(#lilas)" '
             'stroke-width="5" stroke-linecap="round"/>'
@@ -236,7 +236,7 @@ def desenhos(cor: dict) -> dict[str, str]:
             'fill="url(#corpo)"/>'
             '<rect x="10" y="17.500" width="76" height="11.500" rx="4.500" fill="url(#corpo)"/>'
             '<path d="M14.500 18.700h67" stroke="url(#aro)" stroke-width="1.800" '
-            'stroke-linecap="round"/>' + _brilho(48, 59, 11, 20),
+            'stroke-linecap="round"/>',
         "area":
             '<path d="M40 70h16l2.500 14h-21z" fill="url(#corpo)"/>'
             '<path d="M30 85.500h36" stroke="url(#corpo)" stroke-width="6" stroke-linecap="round"/>'
