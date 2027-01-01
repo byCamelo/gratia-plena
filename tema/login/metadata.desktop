@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Gratia Plena
+Description=The church of the lock screen, and a rosary that lights up as you type
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=translations
+Theme-Id=gratiaplena
+Theme-API=2.0
+QtVersion=6
+License=MIT

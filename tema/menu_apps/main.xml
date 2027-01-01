@@ -3,7 +3,7 @@
   <kcfgfile name=""/>
   <group name="General">
     <entry name="favoritos" type="StringList">
-      <default>preferred://browser,preferred://filemanager,org.kde.konsole.desktop,com.visualstudio.code.desktop,discord.desktop,spotify_spotify.desktop,steam.desktop,systemsettings.desktop</default>
+      <default>preferred://browser,org.kde.dolphin.desktop,org.kde.konsole.desktop,com.visualstudio.code.desktop,discord.desktop,spotify_spotify.desktop,steam.desktop,systemsettings.desktop</default>
     </entry>
     <entry name="cliente" type="String">
       <default></default>

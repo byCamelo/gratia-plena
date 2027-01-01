@@ -14,21 +14,28 @@ wallpaper and a lock screen.
 ## What's in it
 
 - **Panel**: small, floating and centered. Grows as you open apps.
-- **App menu**: my own, with search, favorites and categories. There are Latin prayers in the
-  background, so faint you may not notice them at first.
+- **App menu**: my own, with search, favorites and categories. The background is a page of an old
+  Latin Bible, open at the Magnificat, so faint you may not notice it at first.
 - **Clock and calendar**: with a ring that shows which canonical hour you're in.
 - **Mini player**: drops down from the top of the screen and works with anything that speaks
-  MPRIS (Spotify, browsers, VLC...). No music, no player: it stays out of the way.
+  MPRIS (Spotify, browsers, VLC...). No music, no player: it stays out of the way. The
+  progress is a rosary around the cover.
 - **Icons**: navy, cobalt and silver for the apps, thin white lines for the system.
 - **Wallpaper**: Our Lady of Sorrows. The haze drifts, the dust floats, and the tint follows
   the time of day. Her face never moves, on purpose.
 - **Lock screen**: a baroque church, with the clock sitting inside the altar's arch.
-- **Terminal**: Konsole colors, a clean prompt with the git branch, and the same prayers.
+- **Login screen** (optional): the same church. Start typing and a rosary lights up around your
+  photo, one bead per letter.
+- **Terminal**: Konsole colors, a clean prompt with the git branch, and the same Bible behind it.
 - **Animations**: one KWin effect, so menus and windows all move the same way.
 
-| Lock screen | Icons |
+| Login screen | Lock screen |
 | --- | --- |
-| ![Lock screen](docs/images/lock-screen.jpg) | ![Icons](docs/images/icons.jpg) |
+| ![Login screen](docs/images/login.jpg) | ![Lock screen](docs/images/lock-screen.jpg) |
+
+| Terminal | Icons |
+| --- | --- |
+| ![Terminal](docs/images/terminal.jpg) | ![Icons](docs/images/icons.jpg) |
 
 ## Installing
 
@@ -54,6 +61,18 @@ No root needed. If something goes wrong halfway, it puts everything back.
 
 Running it again updates the theme, and it won't touch settings you changed yourself.
 
+### The login screen
+
+This one belongs to the whole system, so it's separate and asks for your password:
+
+```bash
+./login.sh
+```
+
+It installs SDDM if you don't have it, adds the theme and makes it the login screen from the next
+boot on. Your open session isn't touched. Changed your mind? `./login.sh undo` brings back the one
+you had.
+
 ## Uninstalling
 
 ```bash
@@ -75,6 +94,14 @@ careful with it. But just in case: press Ctrl+Alt+F3, log in and run
 
 ```bash
 loginctl unlock-session $(loginctl show-user $USER -p Display --value)
+```
+
+If it's the login screen that won't let you in, your old one opens by itself when SDDM can't
+start. For anything else, Ctrl+Alt+F3, log in and run
+
+```bash
+sudo gratiaplena-undo-login
+sudo reboot
 ```
 
 ## Poking around
@@ -108,6 +135,8 @@ python3 -m unittest discover -s testes -t .
 - The clock font, **Gratia Serif**, is built on your machine from **Cormorant Garamond**
   (SIL Open Font License), with lining figures.
 - The text font is **Inter** and the terminal uses **JetBrains Mono**.
+- The name on the login screen uses **Manufacturing Consent** (SIL Open Font License), which
+  comes with the theme.
 - App logos belong to their owners. I only redrew them in blue.
 - I found the photos used for the wallpaper and the lock screen online and don't own them. If
   one of them is yours, tell me and I'll credit you or take it down.

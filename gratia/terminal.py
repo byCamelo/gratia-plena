@@ -68,7 +68,7 @@ def _esquema(tons: dict) -> str:
     partes.append(f"[General]\nDescription=Gratia Plena\nOpacity={OPACIDADE}\nBlur=true\n"
                   # Konsole only takes the full path. The image is pinned to the bottom right
                   # corner, where
-                  # the circles are centered.
+                  # the Magnificat is.
                   f"ColorRandomization=false\nWallpaper={Path.home() / '.local/share' / ORACOES}\n"
                   "FillStyle=NoScaling\nAnchor=1,1\nWallpaperFlipType=NoFlip\n")
     return "\n".join(partes)

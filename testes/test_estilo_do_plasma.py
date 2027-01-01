@@ -89,6 +89,27 @@ class TesteEstilo(unittest.TestCase):
             paradas = list(self.svg(nome).iter(f"{SVG}stop"))
             self.assertEqual({s.get("stop-color") for s in paradas}, {f"#{self.tons['void']}"})
 
+    def test_sombra_acompanha_a_curva_dos_cantos(self):
+        """Over white, a shadow that stopped at the square left a bright triangle on each corner."""
+        for nome in QUADROS + VIDROS:
+            ids = self.ids(nome)
+            raio = self.tamanho(list(ids["mask-topleft"])[0])[0]
+            s = self.tamanho(ids["shadow-hint-top-margin"])[0]
+            for pos in ("topleft", "topright", "bottomleft", "bottomright"):
+                with self.subTest(nome=nome, pos=pos):
+                    self.assertEqual(self.tamanho(ids[f"shadow-{pos}"]), (s + raio, s + raio))
+
+    def test_desfoque_nao_passa_da_moldura(self):
+        for nome in VIDROS:
+            ids = self.ids(nome)
+            for pos in POS:
+                with self.subTest(nome=nome, pos=pos):
+                    caixa, forma = list(ids[f"mask-{pos}"])
+                    self.assertEqual(caixa.get("fill-opacity"), "0")
+                    if forma.get("width"):
+                        folga = [a - b for a, b in zip(self.tamanho(caixa), self.tamanho(forma))]
+                        self.assertEqual(sorted(folga), [0, 0] if pos == "center" else [0, 1])
+
     def test_sem_desfoque_tudo_e_opaco(self):
         """Plasma 6.8 only looks in translucent/, and only with the blur on."""
         for nome in QUADROS:
@@ -260,7 +281,7 @@ class TesteEstilo(unittest.TestCase):
 
     def test_versao_unica(self):
         """The version is how Plasma knows its cached SVGs are stale."""
-        self.assertEqual(estilo_do_plasma.VERSAO, "2.5")
+        self.assertEqual(estilo_do_plasma.VERSAO, "2.6")
         with tempfile.TemporaryDirectory() as pasta:
             for pacote in (self.tema, tema_global.gerar(self.tons, Path(pasta))):
                 dados = json.loads((pacote / "metadata.json").read_text(encoding="utf-8"))

@@ -1,5 +1,7 @@
 // What the mini player looks like. It knows nothing about Plasma: it gets the player object
 // ready to use, and that's how the tests can open it and click on it.
+// The cover sits inside a rosary that lights up, bead by bead, as the song goes on. That's the
+// one special thing here. Everything around it stays quiet on purpose.
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
@@ -34,6 +36,11 @@ Item {
     implicitWidth: 460
     implicitHeight: 92
 
+    FontLoader {
+        id: gotica
+        source: Qt.resolvedUrl("../images/ManufacturingConsent.ttf")
+    }
+
     function mudarVolume(quanto) {
         if (tocador?.canControl) {
             tocador.volume = Math.min(1, Math.max(0, tocador.volume + quanto));
@@ -62,7 +69,7 @@ Item {
         anchors.topMargin: -root.folgaY
         anchors.bottomMargin: -root.folgaY
         visible: root.temMusica
-        opacity: luz.status === Image.Ready ? 0.5 : 0
+        opacity: luz.status === Image.Ready ? 0.35 : 0
         Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutQuint } }
 
         Image {
@@ -97,33 +104,6 @@ Item {
         }
     }
 
-    // Thin rays coming out of the disc.
-    Item {
-        anchors.fill: parent
-        clip: true
-        visible: root.temMusica
-        Repeater {
-            model: 11
-            Rectangle {
-                required property int index
-                readonly property real grau: -50 + index * 10
-                x: root.height / 2
-                y: root.height / 2
-                width: 330
-                height: index % 2 ? 1 : 5
-                transformOrigin: Item.Left
-                rotation: grau
-                antialiasing: true
-                opacity: 0.07
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.12; color: Cores.silver }
-                    GradientStop { position: 1; color: "transparent" }
-                }
-            }
-        }
-    }
-
     RowLayout {
         visible: root.temMusica
         anchors.fill: parent
@@ -149,8 +129,8 @@ Item {
                 Letreiro {
                     Layout.fillWidth: true
                     texto: root.tocador?.track ?? ""
-                    tamanho: 15
-                    peso: Font.DemiBold
+                    tamanho: 22
+                    familia: gotica.status === FontLoader.Ready ? gotica.name : "Cormorant Garamond"
                     andando: mouse.hovered
                 }
                 // Where the sound comes from. With more than one app playing, a click goes to the
@@ -161,7 +141,7 @@ Item {
                     enabled: root.fontes > 1
                     hoverEnabled: true
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    opacity: enabled && containsMouse ? 1 : 0.7
+                    opacity: enabled && containsMouse ? 1 : 0.45
                     Behavior on opacity { NumberAnimation { duration: 160 } }
                     Accessible.role: Accessible.Button
                     Accessible.name: "Trocar de programa: " + (root.tocador?.identity ?? "")
@@ -178,7 +158,7 @@ Item {
                 Layout.fillWidth: true
                 texto: [root.tocador?.artist, root.tocador?.album].filter(t => t).join(" · ")
                 tamanho: 12
-                opacity: 0.7
+                opacity: 0.6
                 andando: mouse.hovered
             }
 
@@ -282,6 +262,7 @@ Item {
         property string texto
         property int tamanho
         property int peso: Font.Normal
+        property string familia: "Inter Display"
         property bool andando: false
         readonly property bool sobra: escrito.implicitWidth > width + 0.5
         readonly property real volta: escrito.implicitWidth + 44
@@ -315,6 +296,7 @@ Item {
                     elide: Text.ElideNone
                     font.pixelSize: letreiro.tamanho
                     font.weight: letreiro.peso
+                    font.family: letreiro.familia
                 }
                 Linha {
                     text: letreiro.texto
@@ -376,36 +358,42 @@ Item {
         Layout.minimumWidth: 26
     }
 
-    // The cover on a disc, inside a ring of ticks. They light up
-    // as the song goes on.
+    // The cover on a disc, inside a rosary: five decades, with a golden bead before each one and
+    // the cross where the two ends meet. The beads light up as the song goes on.
     component Disco: Item {
         id: disco
         property string endereco
         property real fracao: 0
         signal clicado
 
-        readonly property int acesos: Math.round(fracao * 60)
-        readonly property real miolo: width - 22
+        readonly property int contas: 55
+        readonly property int acesas: Math.ceil(fracao * contas)
+        readonly property real miolo: width - 24
+        readonly property real raio: width / 2 - 4.5
 
         Repeater {
-            model: 60
-            Item {
+            model: disco.contas
+            Rectangle {
                 required property int index
-                anchors.fill: parent
-                rotation: index * 6
-                Rectangle {
-                    readonly property bool aceso: parent.index < disco.acesos
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: parent.index % 5 ? 2.5 : 0.5
-                    width: 1.5
-                    height: parent.index % 5 ? 4.5 : 6.5
-                    radius: 0.75
-                    antialiasing: true
-                    color: aceso ? Cores.indicador : Cores.silver
-                    opacity: aceso ? 1 : 0.26
-                    Behavior on opacity { NumberAnimation { duration: 400 } }
-                }
+                readonly property bool grande: index % 11 === 0
+                readonly property bool acesa: index < disco.acesas
+                readonly property real angulo: Math.PI * (0.5 + 0.085 + 1.83 * index / (disco.contas - 1))
+                width: grande ? 4.6 : 2.9
+                height: width
+                radius: width / 2
+                x: disco.width / 2 + disco.raio * Math.cos(angulo) - width / 2
+                y: disco.height / 2 + disco.raio * Math.sin(angulo) - height / 2
+                antialiasing: true
+                color: grande ? Cores.ouro : acesa ? Cores.celeste : Cores.silver
+                opacity: acesa ? 1 : grande ? 0.4 : 0.22
+                Behavior on opacity { NumberAnimation { duration: 400 } }
             }
+        }
+        Item {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: disco.height - 11
+            Rectangle { x: -0.75; width: 1.5; height: 11; radius: 0.75; color: Cores.ouro; antialiasing: true }
+            Rectangle { x: -3.5; y: 3; width: 7; height: 1.5; radius: 0.75; color: Cores.ouro; antialiasing: true }
         }
 
         Rectangle {
@@ -469,7 +457,7 @@ Item {
             color: "transparent"
             border.width: 1
             border.color: Cores.silver
-            opacity: toque.containsMouse ? 0.6 : 0.3
+            opacity: toque.containsMouse ? 0.5 : 0.18
             Behavior on opacity { NumberAnimation { duration: 180 } }
         }
 
@@ -562,18 +550,18 @@ Item {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
-            height: 3
-            radius: 1.5
+            height: 2
+            radius: 1
             color: Cores.silver
-            opacity: 0.2
+            opacity: 0.16
         }
         Rectangle {
             id: feito
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width * andamento.fracao
-            height: 3
-            radius: 1.5
-            color: Cores.indicador
+            height: 2
+            radius: 1
+            color: Cores.celeste
             Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }
         }
         // A little star marks the spot when the mouse gets there.
@@ -609,7 +597,7 @@ Item {
         property string icone
         property bool principal: false
         property bool discreto: false
-        // When on, the symbol turns blue and gets a dot underneath.
+        // When on, the symbol turns blue.
         property bool aceso: false
 
         implicitWidth: principal ? 34 : 28
@@ -641,19 +629,9 @@ Item {
             height: width
             source: botao.icone
             isMask: true
-            color: botao.principal ? Cores.void_ : botao.aceso ? Cores.indicador : Cores.silver
-            opacity: botao.discreto && !botao.aceso && !botao.containsMouse ? 0.6 : 1
+            color: botao.principal ? Cores.void_ : botao.aceso ? Cores.celeste : Cores.silver
+            opacity: botao.discreto && !botao.aceso && !botao.containsMouse ? 0.45 : 1
             Behavior on opacity { NumberAnimation { duration: 160 } }
-        }
-        Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 1
-            width: 3
-            height: 3
-            radius: 1.5
-            color: Cores.indicador
-            visible: botao.aceso
         }
     }
 }

@@ -25,7 +25,13 @@ WIDGETS = {
 # This is what Plasma looks for to know what the Meta key opens.
 OFERECE = {MENU: ["org.kde.plasma.launchermenu"]}
 CORES = ("void", "obsidian", "noite", "imperial", "royal", "indicador", "celeste", "silver",
-         "icone_branco")
+         "ouro", "icone_branco")
+# The blackletter lives with the login screen, which can't borrow from anyone.
+GOTICA = paleta.RAIZ / "tema" / "login"
+IMAGENS = {
+    MENU: (TEMA / "menu_apps" / "oracoes.png",),
+    PLAYER: (GOTICA / "ManufacturingConsent.ttf", GOTICA / "ManufacturingConsent-OFL.txt"),
+}
 
 
 def gerar(tons: dict, destino: Path) -> list[Path]:
@@ -41,10 +47,9 @@ def gerar(tons: dict, destino: Path) -> list[Path]:
         for arquivo in emprestados:
             shutil.copyfile(DO_WALLPAPER / arquivo, ui / arquivo)
         (ui / "cores.js").write_text(cores, encoding="utf-8")
-        if ident == MENU:
+        for imagem in IMAGENS.get(ident, ()):
             (pacote / "contents" / "images").mkdir(exist_ok=True)
-            shutil.copyfile(TEMA / pasta / "oracoes.png",
-                            pacote / "contents" / "images" / "oracoes.png")
+            shutil.copyfile(imagem, pacote / "contents" / "images" / imagem.name)
         opcoes = TEMA / pasta / "main.xml"
         if opcoes.exists():
             (pacote / "contents" / "config").mkdir(exist_ok=True)

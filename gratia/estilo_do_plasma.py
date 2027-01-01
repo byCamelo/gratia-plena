@@ -10,11 +10,11 @@ from pathlib import Path
 
 from gratia import controles, esquema_de_cores
 from gratia.pecas_svg import (canto, documento, filete, filete_canto, gradiente, peca,
-                               rect)
+                               recuar, rect)
 
 ID = "gratiaplena"
 # Changed an SVG? Bump this. Plasma caches the drawings and only rereads on a new version.
-VERSAO = "2.5"
+VERSAO = "2.6"
 LADOS = ["top", "bottom", "left", "right"]
 
 # Frames are drawn at 40x40, the size of a panel button.
@@ -27,10 +27,11 @@ enabled=false
 enabled=true
 """
 
-# You only see a hint of what's behind it. KWin's blur keeps it readable.
-OPACIDADE_BARRA = 0.5
-OPACIDADE_POPUP = 0.55
-OPACIDADE_MENU = 0.8
+# You only see a hint of what's behind it. Over a white window the blur isn't enough to keep the
+# icons readable, so the glass itself has to be dark.
+OPACIDADE_BARRA = 0.8
+OPACIDADE_POPUP = 0.84
+OPACIDADE_MENU = 0.9
 
 SOMBRA = 16
 SOMBRA_POPUP = 28
@@ -113,7 +114,7 @@ def _barra(cor: dict, opacidade=None) -> str:
         pecas.append(peca(pos, formas))
     pecas += _mascara(50, 0, raio, cor)
     pecas += _margens("", 100, 0, 4, cor)
-    pecas += _sombra(0, 50, cor)
+    pecas += _sombra(0, 50, raio, cor)
     pecas += _margens("shadow-", 100, 50, SOMBRA, cor)
     # "thick" is the gap the panel leaves around the widgets.
     pecas.append(peca("thick-center", [rect(100, 80, 32, 32, cor["obsidian"])]))
@@ -127,7 +128,7 @@ def _popup(cor: dict, raio: int, margem: int, opacidade=None) -> str:
                              opacidade=opacidade, borda=cor["silver"], borda_op=0.16)
     pecas += _mascara(50, 0, raio, cor)
     pecas += _margens("", 100, 0, margem, cor)
-    pecas += _sombra(0, 50, cor, SOMBRA_POPUP)
+    pecas += _sombra(0, 50, raio, cor, SOMBRA_POPUP)
     pecas += _margens("shadow-", 160, 50, SOMBRA_POPUP, cor)
     return documento(320, 320, pecas)
 
@@ -195,19 +196,40 @@ def _grade(x: int, y: int, borda: int, base: int):
 
 
 def _mascara(x: int, y: int, raio: int, cor: dict) -> list:
-    """Nine "mask-" pieces with the outline of the frame."""
-    return [peca(f"mask-{pos}", [
-        canto(pos, px, py, w, h, raio, cor["void"]) if pos in CANTOS
-        else rect(px, py, w, h, cor["void"])])
-        for pos, px, py, w, h in _grade(x, y, raio, raio)]
+    """Nine "mask-" pieces: where KWin blurs.
+
+    KWin cuts the blur in whole pixels, with no smoothing, so on the curve it would leak out of
+    the frame in little steps. That's why the outline is 1 px smaller than the frame, and the
+    invisible rectangle keeps each piece at its real size.
+    """
+    pecas = []
+    for pos, px, py, w, h in _grade(x, y, raio, raio):
+        if pos in CANTOS:
+            forma = canto(pos, *recuar(pos, px, py, w, h), raio - 1, cor["void"])
+        else:
+            forma = rect(px + (pos == "left"), py + (pos == "top"),
+                         w - (pos in ("left", "right")), h - (pos in ("top", "bottom")),
+                         cor["void"])
+        pecas.append(peca(f"mask-{pos}", [rect(px, py, w, h, cor["void"], opacidade=0), forma]))
+    return pecas
 
 
-def _sombra(x: int, y: int, cor: dict, s: int = SOMBRA) -> list:
-    """Nine "shadow-" pieces that fade from the window outwards."""
-    miolo = 32
+def _sombra(x: int, y: int, raio: int, cor: dict, s: int = SOMBRA) -> list:
+    """Nine "shadow-" pieces that fade from the window outwards.
+
+    The corner pieces are bigger than the margin and go under the frame, up to where its curve
+    starts. Without that, each corner had a little bright triangle with no shadow.
+    """
+    miolo, c = 32, s + raio
     paradas = [(pos, cor["void"], opacidade) for pos, opacidade in PARADAS_SOMBRA]
-    colunas = [("left", x, s), ("", x + s, miolo), ("right", x + s + miolo, s)]
-    linhas = [("top", y, s), ("", y + s, miolo), ("bottom", y + s + miolo, s)]
+    # On the corners, the same fade starts at the curve. Before it there's nothing, or the
+    # shadow would darken the glass. It starts 1 px inside, so no gap shows up.
+    dentro = round((raio - 1) / c, 4)
+    paradas_canto = [(0, cor["void"], 0), (dentro, cor["void"], 0)] + [
+        (round((raio + pos * s) / c, 4) if pos else dentro, cor["void"], opacidade)
+        for pos, opacidade in PARADAS_SOMBRA]
+    colunas = [("left", x, c), ("", x + c, miolo), ("right", x + c + miolo, c)]
+    linhas = [("top", y, c), ("", y + c, miolo), ("bottom", y + c + miolo, c)]
     pecas = []
     for linha, py, h in linhas:
         for coluna, px, w in colunas:
@@ -216,19 +238,30 @@ def _sombra(x: int, y: int, cor: dict, s: int = SOMBRA) -> list:
                 pecas.append(peca("shadow-center",
                                   [rect(px, py, w, h, cor["void"], opacidade=0)]))
                 continue
+            # KWin lines the pieces up by their size, so the sides are as thick as the corners,
+            # but the part that would go under the frame stays empty.
+            caixa = rect(px, py, w, h, cor["void"], opacidade=0)
+            visivel = [px, py, w, h]
+            if pos in ("top", "bottom"):
+                visivel[1::2] = py + (raio if pos == "bottom" else 0), s
+            elif pos in ("left", "right"):
+                visivel[::2] = px + (raio if pos == "right" else 0), s
+            vx, vy, vw, vh = visivel
             # The point of the piece touching the window, and which way is out.
-            jx = px + w if coluna == "left" else px
-            jy = py + h if linha == "top" else py
+            jx = vx + vw if coluna == "left" else vx
+            jy = vy + vh if linha == "top" else vy
             fx = {"left": -s, "right": s, "": 0}[coluna]
             fy = {"top": -s, "bottom": s, "": 0}[linha]
             nome = f"sombra-{pos}"
             if pos in CANTOS:
-                tipo, geometria = "radialGradient", {"cx": jx, "cy": jy, "r": s}
+                tipo, geometria = "radialGradient", {"cx": jx, "cy": jy, "r": c}
             else:
                 tipo = "linearGradient"
                 geometria = {"x1": jx, "y1": jy, "x2": jx + fx, "y2": jy + fy}
-            pecas.append(gradiente(tipo, nome, geometria, paradas))
-            pecas.append(peca(f"shadow-{pos}", [rect(px, py, w, h, f"url(#{nome})")]))
+            pecas.append(gradiente(tipo, nome, geometria,
+                                   paradas_canto if pos in CANTOS else paradas))
+            sombra = rect(*visivel, f"url(#{nome})")
+            pecas.append(peca(f"shadow-{pos}", [sombra] if pos in CANTOS else [caixa, sombra]))
     return pecas
 
 

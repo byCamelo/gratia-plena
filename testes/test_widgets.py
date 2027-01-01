@@ -41,6 +41,15 @@ class TesteWidgets(unittest.TestCase):
     def abrir(self, *faixa):
         return self.programa("abrir_player.py", self.pacote, *faixa)
 
+    def test_favoritos_de_fabrica_nao_repetem_o_navegador(self):
+        # Plasma turns preferred://filemanager into the browser, and Firefox showed up twice.
+        xml = (self.menu / "contents" / "config" / "main.xml").read_text(encoding="utf-8")
+        favoritos = re.search(r'name="favoritos".*?<default>(.*?)</default>', xml, re.S)[1].split(",")
+        self.assertEqual([f for f in favoritos if f.startswith("preferred:")],
+                         ["preferred://browser"])
+        self.assertIn("org.kde.dolphin.desktop", favoritos)
+        self.assertEqual(len(favoritos), len(set(favoritos)))
+
     def test_pacote(self):
         self.assertEqual(self.pacote,
                          self.pasta / "plasma" / "plasmoids" / "gratiaplena.player")

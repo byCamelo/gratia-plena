@@ -89,3 +89,13 @@ Ficou para depois: se a leitura da configuração do git passar de 0,25 s, o pro
 - Comentários e README em inglês; os nomes do código continuam em português.
 - A referência da gravura nos testes agora tem 1920x1080, e o limite em volta do disco passou de 2,5 para 3. Um pixel fora do lugar dá 27.
 - A gravura do Calvário saiu do projeto a pedido: ficam só a Dolorosa (área de trabalho) e a igreja (bloqueio). A chave `Desenho` saiu com ela. Tudo continua no histórico do git.
+
+## Login, barras, Bíblia e player (01/01/2027)
+
+- Login em SDDM: no Plasma Login Manager a interface vem compilada e só o fundo muda. O tema usa só o que vem com o Qt, para uma atualização do Plasma não quebrar a porta do sistema. `login.sh` é separado porque mexe no sistema inteiro, guarda a tela anterior e deixa `gratiaplena-undo-login`; se o SDDM não abrir, o systemd abre a antiga.
+- Sem login anterior, o SDDM aponta para a primeira sessão da lista (aqui, GNOME Classic). O tema escolhe Plasma na primeira vez.
+- Nome e título da música em Manufacturing Consent (OFL), que vai junto no tema: o login não enxerga as fontes da pasta pessoal.
+- Barras: vidro de 50% para 80%, porque sobre janela branca os ícones sumiam. A sombra entra por baixo dos cantos arredondados, senão sobra um triângulo claro, e a máscara do desfoque é 1 px menor que a moldura, porque o KWin recorta em pixels inteiros.
+- Terminal e menu: as orações em círculos viraram páginas de Bíblia em latim, abertas no Magnificat.
+- Player: o andamento é um terço em volta da capa. Uma versão com ramagem, moldura e botão dourados foi recusada como poluída. Continua aparecendo com a música pausada.
+- `preferred://filemanager` abre como Firefox no Plasma 6.8; os favoritos de fábrica usam o Dolphin.

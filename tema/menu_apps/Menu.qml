@@ -59,8 +59,8 @@ FocusScope {
         }
     }
 
-    // The same prayers as the terminal, in circles around the crown. The image is a crop the
-    // size of the menu (arte/terminal/desenhar_oracoes.py). Change one, change the other.
+    // The same Latin Bible as the terminal, open at the Magnificat. The image is a crop the
+    // size of the menu (arte/terminal/desenhar_biblia.py). Change one, change the other.
     Image {
         anchors.fill: parent
         anchors.margins: -8

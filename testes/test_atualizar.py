@@ -2,6 +2,7 @@
 (In the comments, "entrega 1" and "entrega 2" are the theme's first and second versions.)
 """
 
+import _strptime  # noqa: F401  (strptime loads it late, and here the clock may be a fake one)
 import contextlib
 import hashlib
 import json
