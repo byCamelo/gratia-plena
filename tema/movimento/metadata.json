@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Category": "Window Open/Close Animation",
+        "Description": "Menus, janelas, minimizar e maximizar com o mesmo gesto: chegam rápido e pousam devagar",
+        "EnabledByDefault": false,
+        "Icon": "preferences-system-windows-effect-scale",
+        "Id": "gratiaplena_movimento",
+        "License": "GPL-2.0-or-later",
+        "Name": "Gratia Plena: movimento"
+    },
+    "X-KDE-Ordering": 60,
+    "X-KWin-Exclusive-Category": "toplevel-open-close-animation",
+    "X-Plasma-API": "javascript"
+}

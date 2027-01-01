@@ -1,0 +1,5 @@
+build/
+__pycache__/
+.superpowers/
+# rascunhos e prévias, só no computador
+previa/

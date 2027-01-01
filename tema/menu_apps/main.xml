@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="favoritos" type="StringList">
+      <default>preferred://browser,preferred://filemanager,org.kde.konsole.desktop,com.visualstudio.code.desktop,discord.desktop,spotify_spotify.desktop,steam.desktop,systemsettings.desktop</default>
+    </entry>
+    <entry name="cliente" type="String">
+      <default></default>
+    </entry>
+    <entry name="favoritosPostos" type="Bool">
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>
