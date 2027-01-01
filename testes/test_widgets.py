@@ -88,8 +88,7 @@ class TesteWidgets(unittest.TestCase):
 
     def test_sem_musica(self):
         r = self.abrir()
-        self.assertEqual((r["avisos"], r["textos"]), ([], ["Silentium"]))
-        self.assertLess(r["largura"], 200)
+        self.assertEqual((r["avisos"], r["textos"]), ([], []))
 
     def test_calendario(self):
         self.assertEqual({a.name for a in (self.relogio / "contents" / "ui").iterdir()},
@@ -158,6 +157,13 @@ class TesteWidgets(unittest.TestCase):
                 self.assertTrue(all(a != b for a, b in zip(vistos, vistos[1:])), vistos)
                 self.assertEqual(set(vistos), {"A", "B", "C"})
                 self.assertIn([0, automatico], passos)
+
+    def test_sem_musica_o_painel_nao_existe(self):
+        """Or it would open an empty box at the edge of the screen. On a shared panel, it stays."""
+        r = self.programa("abrir_widget.py", self.pacote)
+        self.assertEqual(r["avisos"], [])
+        self.assertEqual(r["painel"], {"sozinho": [True, False, True],
+                                       "acompanhado": [True, True, True]})
 
     def test_grade_do_mes(self):
         codigo = (self.relogio / "contents" / "ui" / "dias_do_mes.js").read_text(encoding="utf-8")

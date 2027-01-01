@@ -12,6 +12,10 @@ PlasmoidItem {
     readonly property var tocador: mpris.currentPlayer
     readonly property bool tocando: tocador?.playbackStatus === Mpris.PlaybackStatus.Playing
 
+    // Something to show: playing or paused. With nothing, the player isn't there at all.
+    readonly property bool temMusica: (tocador?.track ?? "") !== ""
+
+    Plasmoid.status: temMusica ? PlasmaCore.Types.PassiveStatus : PlasmaCore.Types.HiddenStatus
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
 
@@ -36,6 +40,29 @@ PlasmoidItem {
         }
         const proximo = atual % (linhas.count - 1) + 1;
         mpris.currentIndex = programa(proximo) === programa(0) ? 0 : proximo;
+    }
+
+    // An auto-hiding panel opens when the mouse hits the edge of the screen, even if it's empty.
+    // So its window goes away too, but only if the player is alone on it: nobody wants to lose
+    // their main panel because the music stopped. In edit mode it stays, or you couldn't
+    // configure it.
+    readonly property bool sozinho: Plasmoid.containment?.applets.length === 1
+    readonly property bool editando: Plasmoid.containment?.corona?.editMode ?? false
+    readonly property var painel: root.Window.window
+    readonly property bool aberto: temMusica || editando || !sozinho
+    function abrirOuNao() {
+        if (painel && painel.visible !== aberto) {
+            painel.visible = aberto;
+        }
+    }
+    onAbertoChanged: abrirOuNao()
+    onPainelChanged: Qt.callLater(abrirOuNao)
+    // When the session starts, Plasma shows the panel after we asked it not to.
+    Connections {
+        target: root.painel
+        function onVisibleChanged() {
+            Qt.callLater(root.abrirOuNao);
+        }
     }
 
     fullRepresentation: Player {

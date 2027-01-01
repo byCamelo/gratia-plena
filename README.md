@@ -18,7 +18,7 @@ wallpaper and a lock screen.
   background, so faint you may not notice them at first.
 - **Clock and calendar**: with a ring that shows which canonical hour you're in.
 - **Mini player**: drops down from the top of the screen and works with anything that speaks
-  MPRIS (Spotify, browsers, VLC...).
+  MPRIS (Spotify, browsers, VLC...). No music, no player: it stays out of the way.
 - **Icons**: navy, cobalt and silver for the apps, thin white lines for the system.
 - **Wallpaper**: Our Lady of Sorrows. The haze drifts, the dust floats, and the tint follows
   the time of day. Her face never moves, on purpose.

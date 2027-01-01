@@ -31,7 +31,7 @@ Item {
     }
     readonly property string capa: tocador?.artUrl ?? ""
 
-    implicitWidth: temMusica ? 460 : 160
+    implicitWidth: 460
     implicitHeight: 92
 
     function mudarVolume(quanto) {
@@ -94,28 +94,6 @@ Item {
             colorizationColor: Cores.royal
             maskEnabled: true
             maskSource: molde
-        }
-    }
-
-    Row {
-        anchors.centerIn: parent
-        spacing: 10
-        visible: !root.temMusica
-        opacity: 0.7
-
-        Kirigami.Icon {
-            roundToIconSize: false
-            anchors.verticalCenter: parent.verticalCenter
-            width: 16
-            height: 16
-            source: "emblem-music-symbolic"
-            isMask: true
-            color: Cores.celeste
-        }
-        Linha {
-            text: "Silentium"
-            font.pixelSize: 14
-            font.weight: Font.Light
         }
     }
 
@@ -575,7 +553,7 @@ Item {
         id: andamento
         property var tocador
         readonly property real fracao: root.duracao > 0
-            ? Math.min(1, Math.max(0, tocador.position / root.duracao)) : 0
+            ? Math.min(1, Math.max(0, (tocador?.position ?? 0) / root.duracao)) : 0
         readonly property bool pode: (tocador?.canSeek ?? false) && root.duracao > 0
         opacity: root.duracao > 0 ? 1 : 0 // disappears, but keeps its place
 

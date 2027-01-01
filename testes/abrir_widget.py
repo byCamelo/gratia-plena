@@ -40,7 +40,12 @@ Item {
     }
 }
 """},
-    "org.kde.plasma.core": {"Types": "import QtQuick\nQtObject { enum Fundo { NoBackground } }\n"},
+    "org.kde.plasma.core": {"Types": """import QtQuick
+QtObject {
+    enum Fundo { NoBackground }
+    enum Estado { PassiveStatus, HiddenStatus }
+}
+"""},
     "org.kde.plasma.private.kicker": {
         "RootModel": """import QtQuick
 QtObject {
@@ -78,14 +83,21 @@ QtObject {
 class Anexo(QObject):
     """What the widgets read from Plasmoid."""
 
+    todos = []
+
     def __init__(self, dono):
         super().__init__(dono)
+        Anexo.todos.append(self)
         self.config = QQmlPropertyMap(self)
         self.config.insert({"cliente": "", "favoritos": [], "favoritosPostos": False})
 
     configuration = Property(QObject, lambda self: self.config, constant=True)
     id = Property(int, lambda self: 1, constant=True)
     backgroundHints = Property(int, lambda self: 0, lambda self, valor: None)
+    status = Property(int, lambda self: 0, lambda self, valor: None)
+    vizinhos, mudou = 0, Signal()
+    containment = Property("QVariant", lambda self: {
+        "applets": list(range(1 + Anexo.vizinhos)), "corona": {"editMode": False}}, notify=mudou)
 
 
 @QmlNamedElement("Plasmoid")
@@ -195,6 +207,23 @@ def trocar_fontes(raiz):
     return passeios
 
 
+def parar_a_musica(vista, raiz):
+    """Whether the panel's window is there: with music, without it and with it again."""
+    modelo, visto = Mpris2Model.atual, {}
+    for vizinhos in (0, 2):
+        Anexo.vizinhos = vizinhos
+        for anexo in Anexo.todos:
+            anexo.mudou.emit()
+        passos = []
+        for tocando in (True, False, True):
+            modelo.automatico = modelo.aparelhos[0] if tocando else None
+            modelo._escolher(0)
+            QTest.qWait(50)
+            passos.append(vista.isVisible())
+        visto["sozinho" if vizinhos == 0 else "acompanhado"] = passos
+    return visto
+
+
 def main(pacote):
     app = QGuiApplication(sys.argv[:1])
     for tipo in (PlaybackStatus, LoopStatus, Mpris2Model):
@@ -207,8 +236,9 @@ def main(pacote):
         Mpris2Model.aparelhos = [Aparelho(nome) for nome in "ABC"]
         Mpris2Model.automatico = Mpris2Model.aparelhos[0]
     raiz = abrir(vista, pacote)
-    print(json.dumps({"avisos": avisos, "feito": trocar_fontes(raiz) if player
-                      else usar_popup(vista, raiz)}))
+    feito = trocar_fontes(raiz) if player else usar_popup(vista, raiz)
+    painel = parar_a_musica(vista, raiz) if player else None
+    print(json.dumps({"avisos": avisos, "feito": feito, "painel": painel}))
     app.quit()
 
 
